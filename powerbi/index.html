@@ -1,0 +1,1125 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Power BI · Ejercicios interactivos</title>
+<style>
+
+
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#0a0d16;--panel:#121827;--panel2:#18213a;--line:#28334f;--g:#f2c811;--g2:#ffd84d;--gd:#b58900;--y:#ff9f43;--r:#ff5d73;--b:#4cc9f0;--p:#b388ff;--t:#eef2fb;--m:#9aa7c2;
+--mono:"Cascadia Code","JetBrains Mono",Consolas,"Courier New",monospace;--sans:"Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif}
+html,body{height:100%;background:var(--bg);color:var(--t);font-family:var(--sans);overflow:hidden}
+#bg,#fx{position:fixed;inset:0;width:100%;height:100%}
+#bg{z-index:0}#fx{z-index:80;pointer-events:none}
+#stage{position:fixed;left:50%;top:50%;width:1280px;height:720px;transform-origin:center;z-index:1}
+#progress{position:fixed;top:0;left:0;right:0;height:4px;z-index:60;background:rgba(255,255,255,.05)}
+#progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--g),var(--y));transition:width .6s;box-shadow:0 0 12px var(--g2)}
+#nav{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);display:flex;gap:8px;align-items:center;z-index:60;background:rgba(10,24,17,.8);backdrop-filter:blur(8px);border:1px solid var(--line);padding:5px 10px;border-radius:999px}
+#nav button{background:none;border:0;color:var(--t);font-size:20px;width:32px;height:32px;border-radius:50%;cursor:pointer;line-height:1}
+#nav button:hover{background:var(--panel2)}
+#dots{display:flex;gap:6px}
+#dots b{width:8px;height:8px;border-radius:5px;background:#2f3a58;cursor:pointer;transition:.3s}
+#dots b.on{background:var(--g2);width:22px}
+#count{font:12px var(--mono);color:var(--m);min-width:48px;text-align:center}
+
+/* ---------- slides ---------- */
+.slide{position:absolute;inset:0;padding:48px 72px 72px;opacity:0;visibility:hidden;transform:translateX(90px) scale(.97);transition:opacity .55s,transform .7s cubic-bezier(.2,.8,.2,1),visibility .7s;display:flex;flex-direction:column}
+.slide.past{transform:translateX(-90px) scale(.97)}
+.slide.active{opacity:1;visibility:visible;transform:none}
+.anim{opacity:0;transform:translateY(26px)}
+.active .anim{animation:rise .8s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:var(--d,0s)}
+@keyframes rise{to{opacity:1;transform:none}}
+@keyframes pop{0%{transform:scale(.4)}60%{transform:scale(1.15)}100%{transform:scale(1)}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+@keyframes shine{to{background-position:200% 0}}
+@keyframes blink{50%{opacity:0}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,93,115,.7)}100%{box-shadow:0 0 0 12px rgba(255,93,115,0)}}
+@keyframes gpulse{0%{box-shadow:0 0 0 0 rgba(242,200,17,.6)}100%{box-shadow:0 0 0 14px rgba(242,200,17,0)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes float{0%,100%{transform:translateY(0) rotate(var(--r))}50%{transform:translateY(-24px) rotate(calc(var(--r) * -1))}}
+
+.kicker{font:700 13px var(--mono);letter-spacing:.25em;color:var(--g2);text-transform:uppercase;display:flex;align-items:center;gap:10px}
+.kicker::before{content:"";width:28px;height:2px;background:var(--g2)}
+h1{font-size:100px;font-weight:900;line-height:1;letter-spacing:-.035em;margin:14px 0}
+h2{font-size:44px;font-weight:850;letter-spacing:-.02em;margin:6px 0 20px}
+h3{font-size:19px;margin:8px 0 6px}
+.grad{background:linear-gradient(90deg,var(--g2),var(--y),var(--b),var(--g2));background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 5s linear infinite}
+.lead{font-size:20px;line-height:1.55;color:#d3dbee}
+b,strong{color:#fff}
+.muted{color:var(--m)}
+kbd{display:inline-block;font:700 13px var(--mono);padding:3px 8px;border-radius:6px;background:var(--panel2);border:1px solid var(--line);border-bottom-width:3px;color:#fff}
+.btn{font:700 15px var(--sans);color:#1a1300;background:linear-gradient(135deg,var(--g2),var(--g));border:0;border-radius:10px;padding:11px 18px;cursor:pointer;box-shadow:0 6px 20px rgba(242,200,17,.35);transition:transform .15s,box-shadow .2s,opacity .2s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 10px 26px rgba(242,200,17,.5)}
+.btn:active{transform:scale(.96)}
+.btn.ghost{background:transparent;color:var(--t);border:1px solid var(--line);box-shadow:none}
+.btn.ghost:hover{border-color:var(--g2)}
+.btn.red{background:linear-gradient(135deg,#ff7a8c,var(--r));color:#fff}
+.btn:disabled{opacity:.35;pointer-events:none}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:34px;align-items:start;flex:1;min-height:0}
+.panel{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:16px;padding:18px}
+.pill{display:inline-block;padding:7px 14px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);font-size:15px;margin:0 8px 8px 0}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+
+/* windows & code */
+.win{background:#0d1220;border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.4);position:relative}
+.win-bar{display:flex;align-items:center;gap:7px;padding:9px 14px;background:#141c2e;border-bottom:1px solid var(--line);font:12px var(--mono);color:var(--m)}
+.win-bar i{width:11px;height:11px;border-radius:50%;background:#ff5f57;display:inline-block}
+.win-bar i:nth-child(2){background:#febc2e}.win-bar i:nth-child(3){background:#28c840}
+.win-bar span{margin-left:8px}
+.code{font:14.5px/1.7 var(--mono);padding:12px 0;color:#dfeee6;text-align:left}
+.code .ln{padding:0 16px 0 50px;position:relative;white-space:pre;transition:background .25s,box-shadow .25s;min-height:1.7em}
+.code .ln::before{content:attr(data-n);position:absolute;left:0;width:36px;text-align:right;color:#4a5677}
+.code .ln.on{background:rgba(255,209,102,.14);box-shadow:inset 3px 0 var(--y)}
+.code.sm{font-size:12.5px;line-height:1.65}
+.code.sm .ln{padding-left:38px}.code.sm .ln::before{width:26px}
+.k{color:#5ab0ff}.s{color:#ffb86b}.c{color:#6c9a7f;font-style:italic}.n{color:#c3e88d}.f{color:#7fe3c0}
+.caret{display:inline-block;width:8px;height:1.1em;background:var(--g2);vertical-align:-2px;animation:blink .8s steps(1) infinite;margin-left:1px}
+
+/* sheet */
+.sheet{display:grid;background:#c9d6cf;gap:1px;border:1px solid #c9d6cf;border-radius:8px;overflow:hidden;font-size:14px;box-shadow:0 16px 40px rgba(0,0,0,.35)}
+.sheet .h{background:#e6ece8;color:#5b6f64;text-align:center;font:600 12px var(--mono);padding:5px 2px}
+.sheet .c{background:#fff;color:#1b2a22;padding:0 8px;height:30px;line-height:30px;transition:background .35s,color .35s,outline .2s;white-space:nowrap;overflow:hidden;font-size:14px}
+.sheet .c.sel{outline:2px solid var(--gd);outline-offset:-2px;background:#e6f5ec}
+.sheet .c.pop{animation:pop .4s}
+
+/* excel modal */
+.xmodal{position:absolute;left:50%;top:50%;width:330px;background:#fff;color:#222;border-radius:8px;box-shadow:0 20px 60px rgba(0,0,0,.55);transform:translate(-50%,-50%) scale(.8);opacity:0;pointer-events:none;transition:.35s cubic-bezier(.2,.9,.3,1.3);z-index:30;overflow:hidden;text-align:left}
+.xmodal.open{opacity:1;transform:translate(-50%,-50%) scale(1);pointer-events:auto}
+.xm-h{background:var(--gd);color:#fff;padding:8px 12px;font-size:13px;font-weight:600}
+.xm-b{padding:16px;font-size:14px}
+.xm-b input{width:100%;padding:8px;border:1px solid #999;border-radius:4px;font-size:15px;margin-top:8px;outline-color:var(--gd)}
+.xm-f{display:flex;justify-content:flex-end;gap:8px;padding:0 16px 14px}
+.xbtn{padding:6px 18px;border:1px solid var(--gd);background:var(--gd);color:#fff;border-radius:4px;cursor:pointer;font-size:13px}
+.xm-row{display:flex;justify-content:space-between;align-items:center;padding:5px 0;font-size:13px}
+.xm-row span:last-child{font-family:var(--mono);background:#f2f2f2;padding:2px 8px;border-radius:3px}
+
+/* ---------- 1 title ---------- */
+#floaters{position:absolute;inset:0;pointer-events:none}
+.fcell{position:absolute;padding:8px 12px;border:1px solid rgba(242,200,17,.35);background:rgba(16,124,65,.14);border-radius:6px;font:600 14px var(--mono);color:rgba(190,240,215,.55);animation:float 8s ease-in-out infinite;white-space:nowrap}
+.title-wrap{margin:auto;text-align:center;position:relative;z-index:2}
+.title-wrap .kicker{justify-content:center}
+.hint{margin-top:22px;color:var(--m);font-size:14px}
+
+/* ---------- 2 race ---------- */
+.race{display:flex;flex-direction:column;gap:16px}
+.lane{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 14px;display:grid;grid-template-columns:104px 1fr 66px;align-items:center;gap:12px;transition:.3s;position:relative}
+.lane.win{border-color:var(--y);box-shadow:0 0 0 3px rgba(255,209,102,.18),0 0 30px rgba(255,209,102,.2)}
+.lane.win::after{content:"🏆";position:absolute;right:-12px;top:-22px;font-size:34px;animation:pop .6s}
+.who{font-weight:700;font-size:16px}
+.cells{display:grid;grid-template-columns:repeat(10,1fr);gap:3px}
+.cells span{height:38px;background:#f4f8f6;border-radius:3px;color:#1b2a22;font:700 12px var(--mono);display:grid;place-items:center;transition:background .2s}
+.cells span.typing{outline:2px solid var(--g);outline-offset:-2px;background:#fff}
+.cells span.fill{background:#c9f2dc;animation:pop .35s}
+.cells span.err{background:#ffd2d9;color:#c0142f;animation:shake .4s}
+.time{font:700 18px var(--mono);color:var(--y);text-align:right}
+.analogy{margin-top:18px;padding:16px 18px;border-left:4px solid var(--y);background:rgba(255,209,102,.07);border-radius:0 12px 12px 0;font-size:17px;line-height:1.5}
+
+/* ---------- 3 flip cards ---------- */
+.flipgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;flex:1}
+.flip{perspective:900px;height:200px;cursor:pointer}
+.fi{position:relative;width:100%;height:100%;transition:transform .7s cubic-bezier(.3,1.4,.5,1);transform-style:preserve-3d}
+.flip:hover .fi,.flip.flipped .fi{transform:rotateY(180deg)}
+.ff,.fb{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:18px;padding:20px;border:1px solid var(--line);display:flex;flex-direction:column;justify-content:center}
+.ff{background:linear-gradient(160deg,var(--panel2),var(--panel))}
+.ff p{color:var(--m);font-size:15px;line-height:1.4}
+.ff .ic{font-size:44px;animation:bob 2.6s ease-in-out infinite;display:inline-block;width:max-content}
+.fb{background:linear-gradient(160deg,#2b2508,#15130a);transform:rotateY(180deg);border-color:var(--g)}
+.fb code{font:13px/1.5 var(--mono);background:#1a1300;padding:10px;border-radius:8px;display:block;margin-bottom:10px;white-space:pre-wrap;word-break:break-word}
+.fb p{font-size:14.5px;color:#d3dbee;line-height:1.4}
+
+/* ---------- 4 developer tab mock ---------- */
+.xl{position:relative;width:720px;height:440px;background:#f3f3f3;border-radius:12px;overflow:hidden;color:#222;box-shadow:0 24px 60px rgba(0,0,0,.5);font-size:13px}
+.xl-title{background:var(--gd);color:#fff;padding:8px 12px;font-size:13px;display:flex;align-items:center;gap:10px}
+.xl-title .d{display:flex;gap:5px}.xl-title .d i{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.35)}
+.xl-tabs{display:flex;gap:2px;background:var(--gd);padding:0 8px}
+.xl-tabs span{color:#e8fff2;padding:7px 11px;font-size:12.5px;border-radius:6px 6px 0 0;white-space:nowrap}
+.xl-tabs span.file{background:#0b5e31}
+.xl-tabs span.act{background:#fff;color:var(--gd);font-weight:700}
+.xl-tabs .devtab{display:none}
+.xl-tabs .devtab.show{display:inline-block;animation:pop .6s}
+.xl-ribbon{height:84px;background:#fff;border-bottom:1px solid #ddd;display:flex;gap:10px;padding:10px;align-items:stretch}
+.xl-ribbon .rb{width:96px;border-radius:6px;background:#eef2ef;display:flex;align-items:flex-end;justify-content:center;font-size:10.5px;color:#7a8a80;padding-bottom:4px}
+.xl-ribbon .dv{display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;gap:4px;width:84px;color:#234;border-radius:6px;animation:pop .5s both}
+.xl-ribbon .dv em{font-style:normal;font-size:26px}
+.xl-ribbon .dv:hover{background:#eaf6ef}
+.xl-grid{position:absolute;left:0;right:0;top:146px;bottom:0;background:#fff;background-image:linear-gradient(#e2e2e2 1px,transparent 1px),linear-gradient(90deg,#e2e2e2 1px,transparent 1px);background-size:80px 24px}
+.xl-menu{position:absolute;left:0;top:0;bottom:0;width:190px;background:var(--gd);color:#fff;padding:14px 0;transform:translateX(-100%);transition:transform .45s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column;z-index:5}
+.xl-menu.open{transform:none}
+.xl-menu div{padding:8px 22px;font-size:13px}
+.xl-menu .sp{margin-top:auto}
+.xl-menu .hi{background:rgba(255,255,255,.18)}
+.xl-dialog{position:absolute;left:50%;top:52%;width:580px;height:340px;background:#fff;border:1px solid #bbb;box-shadow:0 20px 60px rgba(0,0,0,.35);transform:translate(-50%,-50%) scale(.85);opacity:0;transition:.35s;display:grid;grid-template-columns:200px 1fr;grid-template-rows:34px 1fr 46px;z-index:6;pointer-events:none}
+.xl-dialog.open{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.dlg-h{grid-column:1/3;background:#f0f0f0;padding:8px 12px;font-weight:600;border-bottom:1px solid #ddd}
+.dlg-l{border-right:1px solid #e3e3e3;padding:6px 0}
+.dlg-l div{padding:4px 12px;font-size:12.5px;border-left:3px solid transparent}
+.dlg-l .sel{background:#d7efe1;border-left-color:var(--gd);font-weight:600}
+.dlg-r{padding:10px 16px;font-size:12.5px}
+.dlg-r .t{font-weight:700;margin-bottom:6px}
+.dlg-r label{display:flex;align-items:center;padding:3px 4px;border-radius:4px;transition:.3s}
+.dlg-r label.hl{background:#fff2c4}
+.cb{width:14px;height:14px;border:1px solid #666;display:inline-grid;place-items:center;font-size:10px;margin-right:7px;border-radius:2px;color:transparent;transition:.2s}
+.cb.on{background:var(--gd);color:#fff;border-color:var(--gd)}
+.dlg-f{grid-column:1/3;display:flex;justify-content:flex-end;gap:8px;padding:8px 12px;border-top:1px solid #e3e3e3}
+.dlg-f span{padding:5px 16px;border:1px solid #999;border-radius:4px;font-size:12.5px}
+.dlg-f .ok{background:var(--gd);color:#fff;border-color:var(--gd)}
+.cursor{position:absolute;left:0;top:0;width:24px;z-index:20;transition:transform .8s cubic-bezier(.5,0,.2,1);pointer-events:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.5))}
+.ripple{position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;border:3px solid var(--y);animation:rip .6s forwards;pointer-events:none;z-index:19}
+@keyframes rip{from{transform:scale(.2);opacity:1}to{transform:scale(1.8);opacity:0}}
+.steps{list-style:none;counter-reset:s}
+.steps li{counter-increment:s;padding:13px 14px 13px 56px;position:relative;border-radius:12px;margin-bottom:10px;border:1px solid var(--line);background:var(--panel);color:var(--m);transition:.35s;font-size:17px}
+.steps li::before{content:counter(s);position:absolute;left:14px;top:50%;transform:translateY(-50%);width:28px;height:28px;border-radius:50%;background:#222c45;display:grid;place-items:center;font:700 13px var(--mono);color:var(--g2)}
+.steps li.on{background:var(--panel2);border-color:var(--g2);color:#fff;transform:translateX(8px);box-shadow:0 0 0 3px rgba(242,200,17,.15)}
+.steps li.done{color:#d3dbee}
+.steps li.done::before{content:"✓";background:var(--g);color:#1a1300}
+
+/* ---------- 5 recorder ---------- */
+.rec-tools{display:flex;gap:8px;align-items:center;margin-bottom:12px}
+.recchip{font:700 13px var(--mono);color:var(--r);display:flex;align-items:center;gap:7px;opacity:.25;margin-left:auto;transition:.3s}
+.recchip.on{opacity:1}
+.recchip i{width:11px;height:11px;border-radius:50%;background:var(--r)}
+.recchip.on i{animation:pulse 1s infinite}
+.fmt{width:38px;height:38px;border-radius:8px;background:var(--panel2);border:1px solid var(--line);color:#fff;display:grid;place-items:center;font-weight:800;transition:.2s;font-size:15px}
+.fmt.hit{background:var(--y);color:#111;transform:scale(1.2);box-shadow:0 0 20px rgba(255,209,102,.6)}
+.sheettab{display:inline-block;margin-top:8px;font:12px var(--mono);background:#fff;color:var(--gd);padding:4px 14px;border-radius:0 0 6px 6px;font-weight:700}
+
+/* ---------- 6 VBE ---------- */
+.vbe-body{display:grid;grid-template-columns:200px 1fr;height:330px;position:relative}
+.tree{border-right:1px solid var(--line);padding:10px 8px;font-size:12.5px;color:#c3cce0;background:#0f1526}
+.tree div{padding:4px 6px;border-radius:4px;white-space:nowrap}
+.tree .t1{padding-left:18px}.tree .t2{padding-left:32px}
+.tree .sel{background:rgba(242,200,17,.18);color:#fff}
+.tipcode .ln{cursor:help}
+.tipcode .ln:hover,.tipcode .ln.focus{background:rgba(76,201,240,.12);box-shadow:inset 3px 0 var(--b)}
+.tipcard{min-height:170px;position:relative;overflow:hidden}
+.tipcard .num{font:700 12px var(--mono);color:var(--b);letter-spacing:.15em}
+.tipcard .txt{font-size:19px;line-height:1.5;margin-top:10px;transition:opacity .25s,transform .25s}
+.tipcard .txt.swap{opacity:0;transform:translateY(10px)}
+.bigkeys{display:flex;gap:8px;align-items:center;margin:18px 0}
+.bigkeys kbd{font-size:20px;padding:8px 14px}
+
+/* ---------- 7 variables ---------- */
+.chips{display:flex;gap:14px;justify-content:center;min-height:64px;margin-bottom:26px;flex-wrap:wrap}
+.chip{font:700 19px var(--mono);padding:12px 20px;border-radius:12px;background:#fff;color:#123;cursor:grab;user-select:none;touch-action:none;position:relative;z-index:5;box-shadow:0 8px 20px rgba(0,0,0,.35);transition:transform .35s cubic-bezier(.3,1.5,.5,1),box-shadow .2s;animation:gpulse 2s infinite}
+.chip.drag{transition:none;z-index:40;cursor:grabbing;pointer-events:none;box-shadow:0 18px 40px rgba(0,0,0,.5);animation:none}
+.chip.placed{cursor:default;animation:pop .45s;font-size:15px;padding:7px 12px}
+.boxes{display:grid;grid-template-columns:repeat(5,1fr);gap:16px}
+.box{border:2px dashed color-mix(in srgb,var(--c) 55%,transparent);border-radius:16px;padding:14px 10px 12px;text-align:center;position:relative;transition:.3s;background:color-mix(in srgb,var(--c) 6%,transparent);min-height:210px;display:flex;flex-direction:column}
+.box .lid{height:12px;margin:0 18px 10px;border-radius:6px;background:var(--c);transform-origin:left center;transition:transform .4s cubic-bezier(.3,1.6,.5,1)}
+.box.hover{transform:translateY(-6px) scale(1.03);border-style:solid;box-shadow:0 0 30px color-mix(in srgb,var(--c) 40%,transparent)}
+.box.hover .lid,.box.ok .lid{transform:rotate(-28deg) translateY(-6px)}
+.box.ok{border-style:solid;border-color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent)}
+.box.no{animation:shake .45s;border-color:var(--r)}
+.box .slot{flex:1;display:grid;place-items:center;min-height:70px}
+.box code{font:700 13.5px var(--mono);display:block}
+.box code .t{color:var(--c)}
+.box small{display:block;color:var(--m);margin-top:4px;font-size:13px}
+.box .tico{font-size:28px}
+.varbar{display:flex;justify-content:space-between;align-items:center;margin-top:18px}
+#vscore{font:800 22px var(--mono);color:var(--y)}
+
+/* ---------- 8 loop ---------- */
+.watch{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.watch .panel{padding:12px 14px}
+.watch .lbl{font:600 11px var(--mono);color:var(--m);letter-spacing:.12em;text-transform:uppercase}
+.watch .val{font:800 30px var(--mono);color:var(--y);display:inline-block}
+.watch .val.bump{animation:pop .35s}
+.bar{height:8px;border-radius:5px;background:#222c45;overflow:hidden;margin-top:10px}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--g),var(--y));transition:width .3s}
+.ctrls{display:flex;gap:8px;align-items:center;margin-top:14px;flex-wrap:wrap}
+.spd{display:flex;align-items:center;gap:8px;color:var(--m);font-size:13px;margin-left:auto}
+.msg{margin-top:12px;padding:10px 14px;border-radius:10px;background:rgba(76,201,240,.08);border:1px solid rgba(76,201,240,.25);color:#cdeefa;font-size:15px;min-height:44px;display:flex;align-items:center}
+input[type=range]{-webkit-appearance:none;appearance:none;height:8px;border-radius:6px;background:#1f3d2e;outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:#fff;border:4px solid var(--gd);cursor:grab}
+input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:#fff;border:4px solid var(--gd);cursor:grab}
+input.big{width:100%;height:14px;background:linear-gradient(90deg,var(--r) 0 40%,var(--g) 40% 75%,var(--y) 75%)}
+input.big::-webkit-slider-thumb{width:32px;height:32px;box-shadow:0 0 0 8px rgba(255,255,255,.12)}
+input.big::-moz-range-thumb{width:24px;height:24px}
+
+/* ---------- 9 if ---------- */
+.money{font:900 62px var(--mono);letter-spacing:-.02em;color:#fff;margin:4px 0 14px}
+.marks{display:flex;justify-content:space-between;font:12px var(--mono);color:var(--m);margin-top:8px;position:relative;height:18px}
+.marks span{position:absolute;transform:translateX(-50%)}
+.res{--c:var(--g);margin-top:24px;border-radius:18px;padding:20px 22px;display:flex;align-items:center;gap:18px;transition:.4s;border:2px solid var(--c);background:color-mix(in srgb,var(--c) 13%,transparent);box-shadow:0 0 40px color-mix(in srgb,var(--c) 20%,transparent)}
+.res .em{font-size:58px;animation:bob 2s ease-in-out infinite}
+.res .tt{font-size:28px;font-weight:850}
+.res .sub{color:#d3dbee;font-size:15px;margin-top:4px;font-family:var(--mono)}
+.res.flash{animation:pop .45s}
+
+/* ---------- 10 object model ---------- */
+.om .lvl{border:2px dashed #33405f;border-radius:18px;padding:40px 22px 20px;position:relative;transition:.35s;cursor:pointer;background:rgba(255,255,255,.015)}
+.om .lvl>.tag{position:absolute;top:11px;left:16px;font:700 14px var(--mono);color:var(--m);transition:.3s}
+.om .lvl.on{border-style:solid;border-color:var(--c);background:color-mix(in srgb,var(--c) 9%,transparent);box-shadow:0 0 34px color-mix(in srgb,var(--c) 25%,transparent)}
+.om .lvl.on>.tag{color:var(--c)}
+.om .l1{--c:var(--b)}.om .l2{--c:var(--p)}.om .l3{--c:var(--y)}.om .l4{--c:var(--g2)}
+.b2{display:flex;align-items:center;width:220px;height:44px;background:#fff;border-radius:6px;color:#123;overflow:hidden;font:700 18px var(--mono)}
+.b2 .addr{background:#e6ece8;color:#5b6f64;height:100%;display:grid;place-items:center;width:52px;font-size:13px}
+.b2 #omVal{padding-left:12px;display:inline-block}
+.omcode{margin-top:18px;font:16px var(--mono);padding:14px 18px;background:#0d1220;border:1px solid var(--line);border-radius:12px;white-space:nowrap}
+.omcode .seg{padding:2px 4px;border-radius:5px;transition:.3s;color:#dfeee6}
+.omcode .seg.on{background:color-mix(in srgb,var(--c) 25%,transparent);color:#fff;box-shadow:0 0 0 1px var(--c)}
+.omdesc .ic{font-size:44px}
+.omdesc h3{font-size:26px;margin:6px 0 8px}
+.omdesc p{font-size:17px;line-height:1.5;color:#d3dbee}
+
+/* ---------- 11 report ---------- */
+.formbtn{display:inline-flex;align-items:center;gap:8px;background:linear-gradient(#fdfdfd,#e1e1e1);color:#222;border:1px solid #8a8a8a;border-radius:4px;padding:9px 18px;font:600 15px var(--sans);cursor:pointer;box-shadow:0 2px 0 #9a9a9a;animation:gpulse 1.8s infinite}
+.formbtn:active{transform:translateY(2px);box-shadow:none}
+.formbtn:disabled{opacity:.5;animation:none;cursor:default}
+.rep{margin-top:14px;background:#fff;color:#1b2a22;border-radius:10px;overflow:hidden;box-shadow:0 16px 40px rgba(0,0,0,.35);position:relative}
+.rep-h,.rr,.rep-total{display:grid;grid-template-columns:130px 110px 1fr;align-items:center;padding:0 12px;height:40px;font-size:15px}
+.rep-h{background:var(--gd);color:#fff;font-weight:700}
+.rep-body{position:relative;height:240px}
+.rr{position:absolute;left:0;right:0;transition:top .8s cubic-bezier(.6,-0.2,.3,1.3),background .4s;border-bottom:1px solid #eef2ef}
+.rr span:nth-child(2){font-family:var(--mono);font-weight:600}
+.rr i{display:block;height:16px;border-radius:4px;background:linear-gradient(90deg,var(--g2),var(--gd));transition:width .8s}
+.rr.top{background:#fff6cc}
+.rr.top span:first-child::after{content:" 🏆"}
+.rep-total{background:#eef7f1;font-weight:800;border-top:2px solid var(--gd);transform:scaleY(0);transform-origin:top;transition:transform .5s;height:42px}
+.rep-total.show{transform:none}
+.toast{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.6);opacity:0;transition:.35s cubic-bezier(.2,.9,.3,1.4);background:#fff;color:#222;border-radius:10px;box-shadow:0 20px 60px rgba(0,0,0,.5);padding:18px 26px;font-size:18px;font-weight:700;z-index:20;pointer-events:none}
+.toast.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+
+/* ---------- 12 security ---------- */
+.sec{display:grid;grid-template-columns:290px 1fr 330px;gap:26px;flex:1;min-height:0}
+.ext{display:flex;gap:12px;align-items:center;padding:11px 14px;border-radius:12px;background:var(--panel);border:1px solid var(--line);margin-bottom:10px;transition:.3s}
+.ext:hover{transform:translateX(6px);border-color:var(--g2)}
+.ext .e{font:800 16px var(--mono);width:62px;text-align:center;padding:6px 0;border-radius:8px;background:#222c45;color:var(--g2)}
+.ext .e.no{background:#3a1b22;color:var(--r)}
+.ext p{font-size:13.5px;color:var(--m);line-height:1.35}
+.ext b{font-size:15px}
+.shield{width:150px;height:170px;margin:0 auto 14px;position:relative}
+.shield svg{width:100%;height:100%;overflow:visible}
+.orbit{position:absolute;inset:-18px;border:2px dashed rgba(242,200,17,.35);border-radius:50%;animation:spin 14s linear infinite}
+.orbit::after{content:"";position:absolute;top:-6px;left:50%;width:12px;height:12px;border-radius:50%;background:var(--y);box-shadow:0 0 14px var(--y)}
+.secbar{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:6px;font-size:12.5px;color:#222;margin-bottom:10px;line-height:1.35}
+.secbar.yl{background:#fff4ce;border:1px solid #e8d48a}
+.secbar.rd{background:#fde7e9;border:1px solid #f1a9b2}
+.secbar .x{margin-left:auto;white-space:nowrap;padding:4px 10px;border:1px solid #888;border-radius:4px;background:#fff;font-size:12px}
+.secbar .x.pul{animation:gpulse 1.6s infinite;border-color:var(--gd)}
+.file{padding:12px 14px;border-radius:12px;background:var(--panel);border:1px solid var(--line);margin-bottom:10px;cursor:pointer;transition:.3s}
+.file:hover{border-color:var(--b);transform:translateY(-2px)}
+.file .nm{font:700 14px var(--mono);color:#fff}
+.file .fr{font-size:13px;color:var(--m);margin-top:3px}
+.file .vd{max-height:0;overflow:hidden;transition:max-height .5s,margin .3s;font-size:14px;line-height:1.4}
+.file.open .vd{max-height:120px;margin-top:8px}
+.file.ok.open{border-color:var(--g2);background:rgba(242,200,17,.1)}
+.file.bad.open{border-color:var(--r);background:rgba(255,93,115,.1);animation:shake .45s}
+.file.info.open{border-color:var(--b);background:rgba(76,201,240,.1)}
+
+/* ---------- 13 AI ---------- */
+.chat{display:flex;flex-direction:column;height:470px}
+.msgs{flex:1;padding:14px;display:flex;flex-direction:column;gap:12px;overflow:hidden}
+.bub{max-width:88%;padding:11px 14px;border-radius:14px;font-size:15px;line-height:1.45;animation:rise .4s both}
+.bub.u{align-self:flex-end;background:var(--gd);color:#fff;border-bottom-right-radius:4px}
+.bub.a{align-self:flex-start;background:var(--panel2);border:1px solid var(--line);border-bottom-left-radius:4px;width:88%}
+.bub.a .code{background:#1a1300;border-radius:8px;margin:8px 0;padding:8px 0}
+.dots3 span{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--m);margin:0 2px;animation:bob 1s infinite}
+.dots3 span:nth-child(2){animation-delay:.15s}.dots3 span:nth-child(3){animation-delay:.3s}
+.cin{display:flex;gap:10px;padding:10px;border-top:1px solid var(--line);align-items:center}
+.cin .inp{flex:1;background:#1a1300;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14.5px;min-height:42px;color:#dfeee6}
+.cin .send{width:42px;height:42px;border-radius:10px;background:var(--g);display:grid;place-items:center;font-size:18px;color:#1a1300;transition:.2s}
+.cin .send.go{transform:scale(1.25) rotate(-20deg);background:var(--y)}
+.pchips{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.pchip{font-size:13px;padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--t);cursor:pointer;transition:.2s}
+.pchip:hover,.pchip.on{border-color:var(--g2);background:var(--panel2)}
+.chk{list-style:none}
+.chk li{display:flex;gap:12px;align-items:flex-start;padding:10px 0;font-size:16px;color:var(--m);transition:.3s;border-bottom:1px dashed var(--line)}
+.chk li i{flex:none;width:24px;height:24px;border-radius:7px;border:2px solid var(--line);display:grid;place-items:center;font-style:normal;font-size:14px;color:transparent;transition:.3s}
+.chk li.on{color:#fff}
+.chk li.on i{background:var(--g);border-color:var(--g);color:#1a1300;animation:pop .4s}
+
+/* ---------- 14 quiz ---------- */
+.quiz{width:820px;margin:0 auto;position:relative}
+.qtop{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.qdots{display:flex;gap:6px}
+.qdots b{width:34px;height:6px;border-radius:4px;background:#1f3d2e;transition:.3s}
+.qdots b.ok{background:var(--g2)}.qdots b.bad{background:var(--r)}.qdots b.cur{background:var(--y)}
+.qq{font-size:26px;font-weight:800;line-height:1.3;margin-bottom:18px;min-height:68px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.opt{text-align:left;font:600 17px var(--sans);color:var(--t);padding:16px 18px;border-radius:14px;background:var(--panel);border:1px solid var(--line);cursor:pointer;transition:.25s;display:flex;gap:12px;align-items:center}
+.opt:hover{border-color:var(--g2);transform:translateY(-2px)}
+.opt .L{flex:none;width:30px;height:30px;border-radius:8px;background:#222c45;display:grid;place-items:center;font:800 14px var(--mono);color:var(--g2)}
+.opt.right{background:rgba(242,200,17,.18);border-color:var(--g2);animation:pop .4s}
+.opt.wrong{background:rgba(255,93,115,.15);border-color:var(--r);animation:shake .4s}
+.opt:disabled{cursor:default}
+.qexp{margin-top:16px;min-height:52px;font-size:16px;color:#d3dbee;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.qend{text-align:center;padding:20px 0}
+.ring{width:170px;height:170px;margin:0 auto 14px;position:relative}
+.ring svg{transform:rotate(-90deg)}
+.ring .sc{position:absolute;inset:0;display:grid;place-items:center;font:900 44px var(--mono)}
+
+/* ---------- 15 end ---------- */
+.keys{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.kc{padding:14px;border-radius:14px;background:var(--panel);border:1px solid var(--line);transition:.3s}
+.kc .kk{display:flex;gap:6px;align-items:center;margin-bottom:8px}
+.kc kbd{font-size:16px;padding:6px 11px;transition:.15s}
+.kc.press{border-color:var(--y);box-shadow:0 0 24px rgba(255,209,102,.2)}
+.kc.press kbd{transform:translateY(3px);border-bottom-width:1px;background:var(--y);color:#111}
+.kc p{font-size:15px;color:#d3dbee}
+.robot{font-size:110px;display:inline-block;animation:bob 2.2s ease-in-out infinite}
+
+/* ===== new ===== */
+.cols>*{min-width:0}
+.btn,.formbtn{white-space:nowrap}
+.title-sheet{width:600px;margin:26px auto 0;position:relative}
+.badge1{position:absolute;right:-30px;top:-22px;background:var(--y);color:#111;font-weight:900;padding:8px 14px;border-radius:999px;transform:rotate(8deg) scale(0);transition:transform .45s cubic-bezier(.3,1.6,.5,1);box-shadow:0 8px 20px rgba(0,0,0,.4);z-index:3}
+.badge1.on{transform:rotate(8deg) scale(1)}
+.filecard{display:inline-flex;align-items:center;gap:10px;margin-top:18px;padding:9px 16px;border-radius:12px;background:rgba(242,200,17,.12);border:1px solid var(--g);font-size:15px}
+/* howto */
+.track{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;position:relative;margin-bottom:22px}
+.track::before{content:"";position:absolute;left:8%;right:8%;top:34px;height:4px;background:#1f3d2e;border-radius:3px}
+.track .fillline{position:absolute;left:8%;top:34px;height:4px;background:linear-gradient(90deg,var(--g),var(--y));border-radius:3px;transition:width .6s;width:0;box-shadow:0 0 10px var(--g2)}
+.tk{position:relative;text-align:center;cursor:pointer;padding:0 4px}
+.tk .ci{width:68px;height:68px;margin:0 auto 10px;border-radius:50%;background:var(--panel);border:2px solid var(--line);display:grid;place-items:center;font-size:30px;transition:.35s;position:relative;z-index:1}
+.tk.on .ci{border-color:var(--y);background:var(--panel2);transform:scale(1.15);box-shadow:0 0 0 6px rgba(255,209,102,.15)}
+.tk.done .ci{border-color:var(--g2);background:#2a2a12}
+.tk b{display:block;font-size:15px}
+.tk small{color:var(--m);font-size:13px}
+.howview{position:relative;height:290px}
+.hp{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:40px;opacity:0;transform:translateY(20px) scale(.97);transition:.5s;pointer-events:none}
+.hp.on{opacity:1;transform:none;pointer-events:auto}
+.hp .cap{max-width:330px;font-size:19px;line-height:1.5;color:#d3dbee}
+.hp .cap b{font-size:24px;display:block;margin-bottom:6px;color:#fff}
+.keysbig{display:flex;gap:12px;align-items:center;font-size:30px;color:var(--m)}
+.keysbig kbd{font-size:36px;padding:16px 26px;border-bottom-width:6px;animation:press 1.4s infinite}
+.keysbig kbd:last-child{animation-delay:.15s}
+@keyframes press{0%,60%,100%{transform:none;border-bottom-width:6px}30%{transform:translateY(5px);border-bottom-width:1px;background:var(--y);color:#111}}
+.mvbe{width:460px;background:#fff;color:#222;border-radius:10px;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.5);font-size:13px;position:relative}
+.mvbe .mb{display:flex;gap:14px;padding:6px 12px;background:#f0f0f0;border-bottom:1px solid #ddd}
+.mvbe .mb span.hot{background:#cde8d8;border-radius:3px;padding:0 4px}
+.mvbe .dd{position:absolute;left:150px;top:30px;background:#fff;border:1px solid #bbb;box-shadow:0 8px 20px rgba(0,0,0,.25);width:170px;z-index:2}
+.mvbe .dd div{padding:6px 12px}
+.mvbe .dd .hot{background:var(--gd);color:#fff;animation:blinkbg 1s infinite}
+@keyframes blinkbg{50%{background:#33c481}}
+.mvbe .bd{display:grid;grid-template-columns:150px 1fr;height:190px}
+.mvbe .tr{border-right:1px solid #ddd;padding:8px;font-size:12px;background:#fafafa}
+.mvbe .tr div{padding:2px 4px}
+.mvbe .tr .new{background:#d7efe1;font-weight:700;animation:pop .6s}
+.mvbe .ca{padding:8px 10px;font:12px/1.6 var(--mono);color:#123;overflow:hidden}
+.mvbe .ca .k{color:#0050c8}.mvbe .ca .s{color:#a3401a}.mvbe .ca .c{color:#008000}.mvbe .ca .n{color:#09885a}.mvbe .ca .f{color:#5c2d91}
+.ctrlv{position:absolute;right:14px;bottom:14px;background:var(--y);color:#111;font:800 14px var(--mono);padding:6px 10px;border-radius:8px;animation:pop .5s}
+.dlgsave{width:460px;background:#fff;color:#222;border-radius:10px;box-shadow:0 20px 50px rgba(0,0,0,.5);font-size:13px;overflow:hidden}
+.dlgsave .h{background:var(--gd);color:#fff;padding:8px 12px;font-weight:600}
+.dlgsave .b{padding:14px 16px}
+.dlgsave .fld{display:grid;grid-template-columns:70px 1fr;gap:8px;align-items:center;margin-bottom:10px}
+.dlgsave .in{border:1px solid #aaa;padding:6px 8px;border-radius:3px}
+.dlgsave .in.hot{border:2px solid var(--gd);background:#eaf7ef;font-weight:700;animation:gpulse 1.4s infinite}
+.dlgsave .ft{display:flex;justify-content:flex-end;gap:8px;padding:0 16px 14px}
+.dlgsave .ft span{padding:5px 16px;border:1px solid #999;border-radius:4px}
+.dlgsave .ft .ok{background:var(--gd);color:#fff;border-color:var(--gd)}
+.mlist div{padding:5px 8px;border-bottom:1px solid #eee;font-family:var(--mono);font-size:12.5px}
+.mlist .sel{background:var(--gd);color:#fff}
+/* map */
+.map{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.mc{background:linear-gradient(160deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:16px;padding:18px;cursor:pointer;transition:.3s;position:relative;overflow:hidden}
+.mc:hover{transform:translateY(-6px);border-color:var(--g2);box-shadow:0 14px 30px rgba(0,0,0,.35)}
+.mc .ic{font-size:38px;display:inline-block;animation:bob 2.6s ease-in-out infinite}
+.mc .no{position:absolute;right:14px;top:10px;font:900 44px var(--mono);color:rgba(242,200,17,.12)}
+.mc h3{font-size:18px;margin:8px 0 4px}
+.mc .sh{font:12px var(--mono);color:var(--g2)}
+.mc .st{color:var(--y);font-size:14px;margin-top:6px}.mc .st i,.stars i{color:#2f3a58;font-style:normal}
+.mc.xls{background:linear-gradient(160deg,#2b2508,#15130a);border-color:var(--g)}
+/* exercise */
+.exhead{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:6px}
+.exhead h2{margin-bottom:14px}
+.exb{display:flex;gap:10px;align-items:center;margin-bottom:20px}
+.sbadge{background:#fff;color:var(--gd);padding:7px 14px;border-radius:8px;font-size:14px;font-weight:600;box-shadow:0 6px 16px rgba(0,0,0,.3)}
+.sbadge b{color:var(--gd);font-family:var(--mono)}
+.stars{color:var(--y);font-size:18px;letter-spacing:2px}
+.obj{padding:13px 16px;border-left:4px solid var(--y);background:rgba(255,209,102,.07);border-radius:0 12px 12px 0;font-size:16.5px;line-height:1.45;margin-bottom:14px}
+.lbl2{font:700 12px var(--mono);letter-spacing:.15em;color:var(--g2);margin-bottom:8px}
+.lbl2 span{color:var(--m);font-weight:400;letter-spacing:0}
+.tsteps{list-style:none;counter-reset:t}
+.tsteps li{counter-increment:t;position:relative;padding:8px 12px 8px 44px;margin-bottom:6px;border-radius:10px;border:1px solid transparent;font-size:15px;line-height:1.4;color:#d3dbee;cursor:pointer;transition:.3s}
+.tsteps li::before{content:counter(t);position:absolute;left:10px;top:8px;width:24px;height:24px;border-radius:50%;background:#222c45;color:var(--g2);display:grid;place-items:center;font:700 12px var(--mono);transition:.3s}
+.tsteps li:hover{background:rgba(255,255,255,.03)}
+.tsteps li.done{color:var(--m);text-decoration:line-through;text-decoration-color:rgba(242,200,17,.5)}
+.tsteps li.done::before{content:"✓";background:var(--g);color:#1a1300}
+.tsteps li.on{background:var(--panel2);border-color:var(--y);color:#fff;transform:translateX(6px)}
+.tsteps li.on::before{background:var(--y);color:#111}
+.tsteps kbd{font-size:12px;padding:1px 6px}
+.dtabs{display:flex;gap:6px;margin-bottom:10px}
+.dtabs button{font:700 14px var(--sans);padding:9px 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--m);cursor:pointer;transition:.2s}
+.dtabs button.on{background:var(--panel2);color:#fff;border-color:var(--g2)}
+.dview{display:none}
+.dview.on{display:block;animation:rise .4s both}
+.demo{position:relative;height:420px}
+.dctrl{display:flex;gap:8px;align-items:center;margin-bottom:12px;min-height:44px}
+.dnote{color:var(--m);font-size:13.5px;margin-left:6px}
+.what{list-style:none;margin-bottom:10px}
+.what li{padding:4px 0 4px 26px;position:relative;font-size:15px;line-height:1.4;color:#d3dbee}
+.what li::before{content:"💡";position:absolute;left:0}
+.codebox{position:relative;background:#0d1220;border:1px solid var(--line);border-radius:12px;max-height:310px;overflow:auto}
+.codebox .code{padding:10px 0;user-select:text}
+.codebox .code .ln{white-space:pre}
+.copy{position:sticky;float:right;top:8px;margin:8px 8px 0 0;z-index:2;font:700 13px var(--sans);padding:7px 12px;border-radius:8px;border:0;background:var(--y);color:#111;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.4)}
+.copy.ok{background:var(--g2)}
+.edit{outline:1px dashed #9cc7b0 !important;outline-offset:-3px;cursor:text}
+.edit:focus{outline:2px solid var(--b) !important;background:#eef9ff !important}
+.lr{display:grid;grid-template-columns:34px 1.1fr .9fr 1.4fr 1fr;background:#fff;color:#1b2a22;font-size:13px;height:30px;line-height:30px;border-bottom:1px solid #e3e9e5;overflow:hidden;transition:height .5s,background .4s,opacity .5s}
+.lr>span{padding:0 6px;white-space:pre;overflow:hidden}
+.lr>span:first-child{background:#e6ece8;color:#5b6f64;text-align:center;font:600 12px var(--mono)}
+.lr.hd{background:#e2efda;font-weight:700}
+.lr.gone{height:0;opacity:0}
+.lr.dup{background:#ffd2d9}
+.lr.empty{background:#fff7e0}
+.sp{background:#ffb86b;color:#ffb86b;border-radius:2px;text-decoration:none}
+.lwrap{border-radius:8px;overflow:hidden;box-shadow:0 16px 40px rgba(0,0,0,.35)}
+.phase{display:inline-block;font:700 13px var(--mono);color:#111;background:var(--y);padding:5px 10px;border-radius:7px;opacity:0;transition:.3s}
+.phase.on{opacity:1;animation:pop .4s}
+.pdfdoc{position:absolute;right:30px;top:90px;width:120px;height:150px;background:#fff;border-radius:6px;box-shadow:0 14px 30px rgba(0,0,0,.45);display:grid;place-items:center;color:#d93025;font:900 28px var(--sans);transform:scale(0) rotate(-10deg);transition:.5s cubic-bezier(.3,1.5,.5,1);clip-path:polygon(0 0,75% 0,100% 18%,100% 100%,0 100%)}
+.pdfdoc.on{transform:scale(1) rotate(0)}
+.fly{transition:transform .9s cubic-bezier(.6,0,.3,1),opacity .9s}
+.fly.go{transform:translate(260px,20px) scale(.18) rotate(8deg);opacity:0}
+.fname{margin-top:14px;font:700 14px var(--mono);background:var(--panel2);border:1px solid var(--g2);border-radius:8px;padding:8px 12px;display:inline-block;opacity:0;transition:.4s}
+.fname.on{opacity:1;animation:pop .45s}
+.rowhl{box-shadow:inset 0 0 0 2px var(--y)}
+
+/* ===== power bi ===== */
+.grad{background:linear-gradient(90deg,#ffd84d,#ff9f43,#4cc9f0,#ffd84d);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 5s linear infinite}
+.mini-dash{width:640px;margin:26px auto 0;display:grid;grid-template-columns:repeat(3,1fr);gap:12px;text-align:left}
+.kcard{background:#fff;color:#1b2333;border-radius:10px;padding:10px 14px;box-shadow:0 8px 20px rgba(0,0,0,.3);border-top:4px solid #f2c811}
+.kcard .kv{font:800 25px var(--sans);letter-spacing:-.02em}
+.kcard .kl{font-size:12px;color:#667}
+.vis{background:#fff;color:#222;border-radius:10px;padding:10px 12px;box-shadow:0 8px 20px rgba(0,0,0,.3);position:relative;overflow:hidden}
+.vis .vt{font-size:12.5px;font-weight:700;margin-bottom:6px;color:#333}
+.hb{display:grid;grid-template-columns:82px 1fr;align-items:center;gap:6px;margin:6px 0;font-size:12px;cursor:pointer}
+.hb i{display:block;height:18px;border-radius:3px;background:#f2c811;transition:width .7s cubic-bezier(.2,.8,.2,1),opacity .3s;position:relative;width:0}
+.hb i b{position:absolute;left:100%;margin-left:5px;font:600 11px var(--sans);color:#444;white-space:nowrap}
+.hb.dim i{opacity:.28}
+.hb:hover i{filter:brightness(.92)}
+.lsvg{width:100%;display:block;overflow:visible}
+.lsvg path.ln2{fill:none;stroke:#b58900;stroke-width:2.5}
+.lsvg path.ar{fill:rgba(242,200,17,.22)}
+.lsvg text{font:10px var(--sans);fill:#777}
+.lsvg circle{fill:#fff;stroke:#b58900;stroke-width:2}
+/* pipeline */
+.pipe{width:100%;height:340px}
+.pipe .node rect{fill:#18213a;stroke:#28334f;stroke-width:1.5}
+.pipe text{fill:#eef2fb;font:600 15px var(--sans)}
+.pipe .lnk{fill:none;stroke:#28334f;stroke-width:2;stroke-dasharray:4 6}
+.pipe .hub{fill:#f2c811}
+/* tour */
+.pbd{position:relative;width:740px;height:440px;background:#f3f2f1;border-radius:12px;overflow:hidden;color:#222;box-shadow:0 24px 60px rgba(0,0,0,.5);font-size:12px}
+.pbd .tb{background:#1b2333;color:#fff;padding:7px 12px;font-size:12.5px;height:30px}
+.pbd .rb{display:flex;gap:2px;background:#fff;padding:4px 8px 0;height:28px}
+.pbd .rb span{padding:4px 10px;border-radius:4px 4px 0 0}
+.pbd .rb span.on{background:#fff6cc;font-weight:700}
+.pbd .rbtns{display:flex;gap:6px;background:#fff;padding:4px 10px;border-bottom:1px solid #ddd;height:60px;align-items:center}
+.pbd .rbtns div{display:flex;flex-direction:column;align-items:center;font-size:10px;gap:2px;width:64px;text-align:center;line-height:1.1}
+.pbd .rbtns em{font-style:normal;font-size:19px}
+.pbd .main{display:grid;grid-template-columns:40px 1fr 100px 140px 140px;height:300px}
+.pbd .vbar{background:#fff;border-right:1px solid #ddd;display:flex;flex-direction:column;gap:6px;padding:8px 0;align-items:center}
+.pbd .vbar span{width:28px;height:28px;display:grid;place-items:center;border-radius:6px;font-size:14px}
+.pbd .vbar span.on{background:#fff6cc;box-shadow:inset 3px 0 #b58900}
+.pbd .cv{padding:12px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:56px 1fr;gap:10px}
+.pbd .cv>div{background:#fff;border-radius:6px;box-shadow:0 1px 3px rgba(0,0,0,.12);display:grid;place-items:center;color:#999;font-size:20px}
+.pbd .pn{background:#fff;border-left:1px solid #ddd;padding:8px;overflow:hidden}
+.pbd .pn b{display:block;font-size:12px;margin-bottom:6px}
+.pbd .vg{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.pbd .vg span{height:26px;display:grid;place-items:center;background:#f5f5f5;border-radius:4px;font-size:12px}
+.pbd .fl div{padding:3px 0;font-size:11.5px;white-space:nowrap}
+.pbd .flt{background:#f5f5f5;border-radius:4px;padding:6px;margin-bottom:6px;font-size:11px;color:#666}
+.pbd .pages{height:22px;background:#fff;border-top:1px solid #ddd;display:flex;gap:4px;padding:0 50px;font-size:11px;align-items:center}
+.pbd .pages span{padding:2px 10px}.pbd .pages span.on{border-bottom:3px solid #f2c811;font-weight:700}
+.zone{position:relative;transition:box-shadow .35s}
+.zone.hl{z-index:6;box-shadow:0 0 0 3px #f2c811,0 0 0 2000px rgba(10,13,22,.45)}
+/* stepper panels */
+.srcs{display:grid;grid-template-columns:repeat(3,110px);gap:12px}
+.srcs div{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:16px 6px;text-align:center;font-size:13px;animation:pop .5s both}
+.srcs div em{display:block;font-style:normal;font-size:32px;margin-bottom:4px}
+.mini-steps{background:#fff;color:#222;border-radius:10px;padding:12px;width:300px;font-size:13px;box-shadow:0 14px 30px rgba(0,0,0,.4)}
+.mini-steps div{padding:5px 8px;border-radius:5px;margin-bottom:3px;animation:rise .4s both}
+.mini-steps div:last-child{background:#fff6cc;border-left:3px solid #b58900}
+.cloud{font-size:110px;position:relative;animation:bob 2.4s ease-in-out infinite}
+.cloud::after{content:"⬆";position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);font-size:40px;color:#1b2333}
+/* chooser */
+.qbtn{display:block;width:100%;text-align:left;font:600 15.5px var(--sans);color:var(--t);padding:12px 14px;margin-bottom:8px;border-radius:12px;background:var(--panel);border:1px solid var(--line);cursor:pointer;transition:.25s}
+.qbtn:hover{border-color:var(--g2);transform:translateX(4px)}
+.qbtn.on{background:var(--panel2);border-color:var(--g);box-shadow:0 0 0 3px rgba(242,200,17,.15)}
+.qbtn small{display:block;color:var(--m);font-weight:400;font-size:13px;margin-top:2px}
+#chArea{height:330px}
+.chExp{margin-top:12px;font-size:16px;color:#d3dbee;min-height:46px}
+.mtx{width:100%;border-collapse:collapse;font-size:13px}
+.mtx th,.mtx td{padding:7px 8px;border-bottom:1px solid #eee;text-align:right}
+.mtx th:first-child,.mtx td:first-child{text-align:left}
+.mtx thead th{background:#1b2333;color:#fff}
+.mtx tr.tt td{font-weight:800;border-top:2px solid #1b2333}
+.mtx td.hot{background:#fff1b8}
+/* navigator */
+.pbwin{background:#fff;color:#222;border-radius:10px;overflow:hidden;box-shadow:0 18px 40px rgba(0,0,0,.45);font-size:13px}
+.pbh{background:#f3f3f3;border-bottom:1px solid #ddd;padding:8px 12px;font-weight:700}
+.nav2{display:grid;grid-template-columns:200px 1fr;height:220px}
+.nl{border-right:1px solid #e3e3e3;padding:8px;font-size:12.5px}
+.nl .it{display:flex;align-items:center;gap:4px;padding:4px 6px;border-radius:4px;transition:.25s}
+.nl .it.sel{background:#fff6cc}
+.nl .it.sheet{color:#999}
+.np{padding:8px 10px;overflow:hidden}
+.np .npt{font-weight:700;margin-bottom:6px;color:#555}
+.np table{border-collapse:collapse;font-size:11.5px;width:100%;animation:rise .35s both}
+.np th{background:#f3f3f3;text-align:left;padding:3px 5px;border-bottom:1px solid #ddd}
+.np td{padding:3px 5px;border-bottom:1px solid #f0f0f0;white-space:nowrap}
+.pbf{display:flex;justify-content:flex-end;gap:8px;padding:8px 12px;border-top:1px solid #e3e3e3}
+.pbf span{padding:5px 14px;border:1px solid #999;border-radius:4px}
+.pbf .hot{background:#f2c811;border-color:#c9a000;font-weight:700}
+.pbf .hot.pul{animation:gpulse 1.1s infinite}
+.fields{margin-top:12px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.fchip{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:14px;animation:pop .45s both}
+/* power query */
+.pq{display:grid;grid-template-columns:1fr 180px;gap:10px}
+.pqt{background:#fff;color:#222;border-radius:8px;overflow:hidden;font-size:11.5px;box-shadow:0 14px 30px rgba(0,0,0,.4)}
+.pqr{display:grid;border-bottom:1px solid #eee;height:32px;line-height:32px;transition:height .45s,opacity .45s,background .4s;overflow:hidden}
+.pqr>span{padding:0 6px;white-space:pre;overflow:hidden;border-right:1px solid #f0f0f0}
+.pqr.hd{background:#f3f3f3;font-weight:700}
+.pqr .ty{color:#b58900;font:700 10px var(--mono);margin-right:4px}
+.pqr.gone{height:0;opacity:0}
+.pqr.blank{background:#ffecec}
+.pqr span.chg{background:#fff1b8;animation:pop .4s}
+.applied{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px;font-size:13px;min-height:260px}
+.applied .t{font:700 11px var(--mono);color:var(--g2);letter-spacing:.12em;margin-bottom:6px}
+.applied .s{padding:5px 8px;border-radius:6px;margin-bottom:4px;animation:rise .4s both;color:#d3dbee}
+.applied .s.new{background:rgba(242,200,17,.15);border-left:3px solid var(--g);color:#fff}
+.cya{margin-top:10px;display:inline-block;background:#f2c811;color:#1a1300;font-weight:800;padding:7px 14px;border-radius:6px;opacity:.35;transition:.3s}
+.cya.on{opacity:1;animation:gpulse 1.1s infinite}
+/* model */
+.mdl{position:relative;height:350px;background:#f7f8fb;border-radius:10px;overflow:hidden;box-shadow:0 14px 30px rgba(0,0,0,.4);background-image:radial-gradient(#dde2ee 1px,transparent 1px);background-size:16px 16px}
+.mt{position:absolute;width:150px;background:#fff;border:1px solid #cfd5e3;border-radius:8px;box-shadow:0 4px 12px rgba(0,0,0,.12);font-size:12px;color:#222;transition:.45s cubic-bezier(.3,1.4,.5,1);z-index:2}
+.mt .mh{background:#1b2333;color:#fff;padding:6px 10px;font-weight:700;border-radius:8px 8px 0 0}
+.mt.fact .mh{background:#b58900}
+.mt .f{padding:3px 10px;border-bottom:1px solid #f1f1f1;transition:background .3s}
+.mt .f.key{font-weight:700;color:#b58900}
+.mt .f.glow{background:#fff1b8}
+.mt.hid{opacity:0;transform:scale(.6)}
+.mdl svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+.mdl path{fill:none;stroke:#6b7a99;stroke-width:2.2;transition:stroke-dashoffset .9s ease}
+.mdl .lb{font:800 14px var(--sans);fill:#b58900;opacity:0;transition:.3s}
+.mdl .lb.on{opacity:1}
+.daxchip{position:absolute;right:12px;bottom:12px;background:#1b2333;color:#ffd84d;font:12px var(--mono);padding:8px 10px;border-radius:8px;opacity:0;transition:.3s;z-index:3}
+.daxchip.on{opacity:1;animation:pop .45s}
+/* measures */
+.fx{display:flex;align-items:center;background:#fff;color:#222;border-radius:8px;overflow:hidden;font:13px var(--mono);box-shadow:0 10px 24px rgba(0,0,0,.35);margin-bottom:14px}
+.fx b{background:#f3f3f3;color:#b58900;padding:10px 12px;font-style:italic;border-right:1px solid #ddd}
+.fx>span{padding:10px 12px;white-space:nowrap;overflow:hidden;min-height:38px;display:block;flex:1}
+.kgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.kgrid .kcard{opacity:.25;transition:.4s}
+.kgrid .kcard.on{opacity:1;animation:pop .45s}
+.mlist2{margin-top:12px;display:flex;gap:8px;flex-wrap:wrap}
+.mlist2 span{font-size:13px;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:5px 10px;animation:pop .4s both}
+/* visuals build */
+.vbuild{display:grid;grid-template-columns:170px 1fr;gap:12px}
+.vpane{background:#fff;color:#222;border-radius:10px;padding:10px;font-size:12px;box-shadow:0 10px 24px rgba(0,0,0,.35)}
+.vpane .vg2{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin:6px 0 10px}
+.vpane .vg2 span{height:34px;display:grid;place-items:center;background:#f3f3f3;border-radius:6px;font-size:17px;transition:.25s}
+.vpane .vg2 span.on{background:#f2c811;transform:scale(1.15)}
+.well{border:1px dashed #bbb;border-radius:6px;padding:5px 6px;margin:3px 0 7px;min-height:28px;font-size:11.5px}
+.well em{display:block;font-style:normal;color:#888;font-size:10.5px}
+.well span{display:inline-block;background:#fff6cc;border:1px solid #e0c040;border-radius:4px;padding:1px 6px;margin-top:2px;animation:pop .4s}
+.vcanvas{display:grid;grid-template-rows:auto auto auto;gap:10px}
+.vcanvas .cards3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.vcanvas .kcard{padding:7px 10px;opacity:0;transform:scale(.7);transition:.4s}
+.vcanvas .kcard.on{opacity:1;transform:none}
+.vcanvas .kcard .kv{font-size:18px}
+.vcanvas .vis{opacity:0;transform:translateY(12px);transition:.4s}
+.vcanvas .vis.on{opacity:1;transform:none}
+/* slicer dashboard */
+.dash{display:grid;grid-template-columns:118px 1fr;gap:10px}
+.slc{background:#fff;color:#222;border-radius:10px;padding:10px;box-shadow:0 10px 24px rgba(0,0,0,.35)}
+.slc .st{font-weight:700;font-size:12.5px;margin-bottom:8px}
+.slc button{display:flex;gap:7px;align-items:center;width:100%;text-align:left;padding:7px 8px;margin-bottom:5px;border-radius:6px;border:1px solid #ccd;background:#fff;color:#222;cursor:pointer;font-size:12.5px;transition:.2s}
+.slc button i{flex:none;width:12px;height:12px;border:1.5px solid #888;border-radius:2px}
+.slc button.on{background:#fff6cc;border-color:#c9a000}
+.slc button.on i{background:#b58900;border-color:#b58900}
+.slc .hint2{font-size:10.5px;color:#888;margin-top:6px;line-height:1.3}
+.dright{display:grid;gap:10px}
+.dright .cards3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.dright .kcard{padding:7px 10px}.dright .kcard .kv{font-size:18px}
+.clickme{position:absolute;right:10px;top:8px;font-size:11px;color:#b58900;font-weight:700}
+/* publish */
+.pubw{position:relative;height:350px}
+.pubbar{display:flex;gap:8px;align-items:center;background:#fff;color:#222;border-radius:8px;padding:8px 10px;box-shadow:0 10px 24px rgba(0,0,0,.35)}
+.pubbar span{padding:5px 10px;border-radius:5px;font-size:12.5px}
+.pubbar .pb{background:#f2c811;font-weight:800;margin-left:auto;transition:.2s}
+.pubbar .pb.press{transform:scale(.9);box-shadow:0 0 0 6px rgba(242,200,17,.35)}
+.pubdlg{position:absolute;left:50%;top:56%;width:380px;background:#fff;color:#222;border-radius:10px;box-shadow:0 20px 50px rgba(0,0,0,.55);transform:translate(-50%,-50%) scale(.85);opacity:0;transition:.35s cubic-bezier(.3,1.4,.5,1);overflow:hidden;pointer-events:none}
+.pubdlg.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.pubdlg .h{background:#1b2333;color:#fff;padding:9px 12px;font-weight:700;font-size:13px}
+.pubdlg .b{padding:14px;font-size:13px}
+.pubdlg .ws{padding:7px 10px;border:1px solid #ddd;border-radius:6px;margin-top:6px}
+.pubdlg .ws.sel{background:#fff6cc;border-color:#c9a000;font-weight:700}
+.prog{height:8px;border-radius:5px;background:#eee;overflow:hidden;margin-top:10px}
+.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#f2c811,#ff9f43);transition:width 1.6s ease}
+.shares{position:absolute;left:0;right:0;bottom:10px;display:flex;gap:10px;justify-content:center}
+.shares span{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:14px;opacity:0;transform:translateY(14px);transition:.4s}
+.shares span.on{opacity:1;transform:none}
+.okline{color:#1b7d3a;font-weight:800;font-size:15px}
+.link{display:inline-block;margin-top:8px;font:12px var(--mono);background:#f3f3f3;padding:5px 8px;border-radius:5px;color:#0b57d0}
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas>
+<div id="stage">
+
+<section class="slide" data-id="title">
+  <div id="floaters"></div>
+  <div class="title-wrap">
+    <div class="kicker anim">Análisis de datos · Inteligencia de negocios</div>
+    <h1 class="anim" style="--d:.15s"><span class="grad">Power BI</span> desde cero</h1>
+    <p class="lead anim" style="--d:.3s">De una hoja de Excel a un informe interactivo en 7 ejercicios</p>
+    <div class="mini-dash anim" style="--d:.45s">
+      <div class="kcard"><div class="kv" id="tK1">$0</div><div class="kl">Total ventas 2026</div></div>
+      <div class="kcard"><div class="kv" id="tK2">0</div><div class="kl">Unidades</div></div>
+      <div class="kcard"><div class="kv" id="tK3">0%</div><div class="kl">Margen</div></div>
+      <div class="vis" style="grid-column:1/3"><div class="vt">Ventas por mes</div><svg class="lsvg" id="tLine" viewBox="0 0 400 110" height="110"></svg></div>
+      <div class="vis"><div class="vt">Por categoría</div><div id="tBars"></div></div>
+    </div>
+    <div class="hint anim" style="--d:.7s">Navega con <kbd>←</kbd> <kbd>→</kbd> · <kbd>F</kbd> pantalla completa · 📊 Archivo de práctica: <b>Datos_PowerBI_Practica.xlsx</b></div>
+  </div>
+</section>
+
+<section class="slide" data-id="what">
+  <div class="kicker anim">01 · Concepto</div>
+  <h2 class="anim" style="--d:.1s">¿Qué es <span class="grad">Power BI</span>?</h2>
+  <div class="cols" style="grid-template-columns:.85fr 1.15fr">
+    <div>
+      <p class="lead anim" style="--d:.2s">Es la herramienta de Microsoft para <b>conectar</b> datos de muchas fuentes, <b>limpiarlos</b>, <b>relacionarlos</b> y convertirlos en <b>informes interactivos</b> que se actualizan solos.</p>
+      <div class="anim" style="--d:.35s;margin-top:18px"><span class="pill">📥 Conecta</span><span class="pill">🧹 Limpia</span><span class="pill">🔗 Relaciona</span><span class="pill">📊 Visualiza</span><span class="pill">🚀 Comparte</span></div>
+      <div class="analogy anim" style="--d:.5s">🍳 Piensa en una <b>cocina</b>: los datos son los ingredientes, Power Query los lava y corta, el modelo es la receta y el informe es el plato servido.</div>
+    </div>
+    <div class="anim" style="--d:.3s">
+      <svg class="pipe" viewBox="0 0 640 340">
+        <g id="pipeLinks"></g>
+        <g id="pipeNodes"></g>
+        <circle class="hub" cx="320" cy="170" r="46"/><text x="320" y="166" text-anchor="middle" style="fill:#1a1300;font-size:26px">📊</text><text x="320" y="192" text-anchor="middle" style="fill:#1a1300;font-size:12px;font-weight:800">Power BI</text>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-id="parts">
+  <div class="kicker anim">02 · Componentes</div>
+  <h2 class="anim" style="--d:.1s">Las piezas de Power BI <span class="muted" style="font-size:20px;font-weight:500">· pasa el cursor o toca cada tarjeta</span></h2>
+  <div class="flipgrid">
+    <div class="flip anim" style="--d:.15s"><div class="fi"><div class="ff"><div class="ic">🖥️</div><h3>Power BI Desktop</h3><p>Programa gratuito para crear informes</p></div><div class="fb"><h3>¿Para qué?</h3><p>Aquí conectas, limpias, modelas y diseñas. Se guarda como archivo <b>.pbix</b>.</p></div></div></div>
+    <div class="flip anim" style="--d:.25s"><div class="fi"><div class="ff"><div class="ic" style="animation-delay:.3s">🧹</div><h3>Power Query</h3><p>El editor para limpiar datos</p></div><div class="fb"><h3>¿Para qué?</h3><p>Quitar vacíos, unificar textos, dividir columnas… y repetirlo solo al actualizar.</p></div></div></div>
+    <div class="flip anim" style="--d:.35s"><div class="fi"><div class="ff"><div class="ic" style="animation-delay:.6s">🧮</div><h3>Modelo y DAX</h3><p>Relaciones y cálculos</p></div><div class="fb"><h3>¿Para qué?</h3><p>Unir tablas y crear medidas como <b>Total Ventas</b> o <b>Margen %</b>.</p></div></div></div>
+    <div class="flip anim" style="--d:.45s"><div class="fi"><div class="ff"><div class="ic" style="animation-delay:.9s">☁️</div><h3>Servicio Power BI</h3><p>app.powerbi.com</p></div><div class="fb"><h3>¿Para qué?</h3><p>Publicar, compartir y programar la actualización de los datos.</p></div></div></div>
+    <div class="flip anim" style="--d:.55s"><div class="fi"><div class="ff"><div class="ic" style="animation-delay:1.2s">📱</div><h3>Power BI Mobile</h3><p>Tus informes en el celular</p></div><div class="fb"><h3>¿Para qué?</h3><p>Consultar indicadores desde cualquier lugar.</p></div></div></div>
+    <div class="flip anim" style="--d:.65s"><div class="fi"><div class="ff"><div class="ic" style="animation-delay:1.5s">🧭</div><h3>Panel (dashboard)</h3><p>Una sola pantalla con lo clave</p></div><div class="fb"><h3>¿Para qué?</h3><p>Reúne los visuales más importantes de uno o varios informes.</p></div></div></div>
+  </div>
+</section>
+
+<section class="slide" data-id="tour">
+  <div class="kicker anim">03 · Interfaz</div>
+  <h2 class="anim" style="--d:.1s">Conoce <span class="grad">Power BI Desktop</span></h2>
+  <div class="cols" style="grid-template-columns:740px 1fr">
+    <div class="pbd anim" id="pbd" style="--d:.2s">
+      <div class="tb">📊 Ventas2026 — Power BI Desktop</div>
+      <div class="rb"><span>Archivo</span><span class="on">Inicio</span><span>Insertar</span><span>Modelado</span><span>Ver</span><span>Ayuda</span></div>
+      <div class="rbtns zone" id="zRib"><div><em>📥</em>Obtener datos</div><div><em>🧹</em>Transformar datos</div><div><em>🔄</em>Actualizar</div><div><em>📊</em>Nuevo visual</div><div><em>🧮</em>Nueva medida</div><div><em>🚀</em>Publicar</div></div>
+      <div class="main">
+        <div class="vbar zone" id="zViews"><span class="on" title="Informe">📊</span><span title="Tabla">▦</span><span title="Modelo">⧉</span></div>
+        <div class="cv zone" id="zCanvas"><div>🃏</div><div>🃏</div><div>📊</div><div>📈</div></div>
+        <div class="pn zone" id="zFilt"><b>Filtros</b><div class="flt">En este visual</div><div class="flt">En esta página</div><div class="flt">En todas las páginas</div></div>
+        <div class="pn zone" id="zVis"><b>Visualizaciones</b><div class="vg"><span>📊</span><span>📈</span><span>🍩</span><span>🃏</span><span>🗺️</span><span>▦</span><span>🎛️</span><span>⏲️</span><span>🌊</span><span>🧱</span><span>🔢</span><span>…</span></div></div>
+        <div class="pn zone" id="zData"><b>Datos</b><div class="fl"><div>▸ ▦ Calendario</div><div>▸ ▦ Ciudades</div><div>▸ ▦ Productos</div><div>▾ ▦ Ventas</div><div>&nbsp;&nbsp;☐ Cantidad</div><div>&nbsp;&nbsp;☐ Fecha</div><div>&nbsp;&nbsp;🧮 Total Ventas</div></div></div>
+      </div>
+      <div class="pages"><span class="on">Página 1</span><span>+</span></div>
+      <svg class="cursor" id="curT" viewBox="0 0 24 24"><path d="M3 2l7 19 2.5-7.5L20 11z" fill="#fff" stroke="#111" stroke-width="1.5" stroke-linejoin="round"/></svg>
+    </div>
+    <div>
+      <ol class="steps anim" id="stepsT" style="--d:.3s"><li><b>Cinta de opciones</b>: obtener datos, medidas, publicar</li><li><b>Vistas</b>: Informe · Tabla · Modelo</li><li><b>Lienzo</b>: donde armas el informe</li><li><b>Filtros</b> del visual, página o informe</li><li><b>Visualizaciones</b>: tipos de gráficos</li><li><b>Datos</b>: tablas, columnas y medidas</li></ol>
+      <button class="btn ghost anim" id="tourAgain" style="--d:.5s">↺ Ver de nuevo</button>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-id="flow">
+  <div class="kicker anim">04 · Flujo de trabajo</div>
+  <h2 class="anim" style="--d:.1s">Siempre los mismos <span class="grad">5 pasos</span></h2>
+  <div class="track anim" id="track" style="--d:.2s"><div class="fillline" id="fillline"></div>
+    <div class="tk"><div class="ci">📥</div><b>Obtener datos</b><small>Excel, CSV, SQL, web…</small></div>
+    <div class="tk"><div class="ci">🧹</div><b>Transformar</b><small>Power Query</small></div>
+    <div class="tk"><div class="ci">🔗</div><b>Modelar</b><small>Relaciones + DAX</small></div>
+    <div class="tk"><div class="ci">📊</div><b>Visualizar</b><small>Gráficos e interacción</small></div>
+    <div class="tk"><div class="ci">🚀</div><b>Publicar</b><small>Compartir en la nube</small></div>
+  </div>
+  <div class="howview anim" style="--d:.35s">
+    <div class="hp"><div class="srcs"><div><em>📗</em>Excel</div><div style="animation-delay:.1s"><em>📄</em>CSV / Texto</div><div style="animation-delay:.2s"><em>🗄️</em>SQL Server</div><div style="animation-delay:.3s"><em>🌐</em>Web</div><div style="animation-delay:.4s"><em>📁</em>SharePoint</div><div style="animation-delay:.5s"><em>🧩</em>+100 más</div></div><div class="cap"><b>Obtener datos</b>Power BI se conecta a casi cualquier fuente. Hoy usaremos un Excel.</div></div>
+    <div class="hp"><div class="mini-steps"><div>⚙️ Origen</div><div style="animation-delay:.15s">⚙️ Tipo cambiado</div><div style="animation-delay:.3s">⚙️ Filas en blanco quitadas</div><div style="animation-delay:.45s">⚙️ Texto recortado</div><div style="animation-delay:.6s">⚙️ Columna dividida</div></div><div class="cap"><b>Transformar</b>Cada limpieza queda como un paso que se repite solo cuando actualizas.</div></div>
+    <div class="hp"><svg viewBox="0 0 300 200" width="300" height="200"><g fill="#18213a" stroke="#ffd84d" stroke-width="2"><rect x="110" y="70" width="80" height="60" rx="8"/><rect x="10" y="10" width="80" height="44" rx="8"/><rect x="10" y="146" width="80" height="44" rx="8"/><rect x="210" y="78" width="80" height="44" rx="8"/></g><g stroke="#9aa7c2" stroke-width="2"><line x1="90" y1="32" x2="110" y2="85"/><line x1="90" y1="168" x2="110" y2="115"/><line x1="210" y1="100" x2="190" y2="100"/></g><g fill="#eef2fb" font-size="12" text-anchor="middle" font-weight="700"><text x="150" y="104">Ventas</text><text x="50" y="36">Productos</text><text x="50" y="172">Ciudades</text><text x="250" y="104">Calendario</text></g></svg><div class="cap"><b>Modelar</b>Relacionas las tablas y creas medidas con DAX: Total Ventas, Margen…</div></div>
+    <div class="hp"><div class="vis" style="width:300px"><div class="vt">Ventas por categoría</div><div id="flowBars"></div></div><div class="cap"><b>Visualizar</b>Arrastras campos y aparecen los gráficos. Todo es interactivo.</div></div>
+    <div class="hp"><div class="cloud">☁️</div><div class="cap"><b>Publicar</b>Subes el informe al servicio Power BI y lo compartes con tu equipo.</div></div>
+  </div>
+</section>
+
+<section class="slide" data-id="choose">
+  <div class="kicker anim">05 · Elegir el visual</div>
+  <h2 class="anim" style="--d:.1s">¿Qué gráfico uso? <span class="muted" style="font-size:20px;font-weight:500">· elige una pregunta</span></h2>
+  <div class="cols" style="grid-template-columns:.8fr 1.2fr">
+    <div class="anim" style="--d:.2s" id="qList"></div>
+    <div class="anim" style="--d:.3s"><div class="vis" id="chArea"></div><div class="chExp" id="chExp"></div></div>
+  </div>
+</section>
+
+<section class="slide" data-id="map">
+  <div class="kicker anim">06 · Práctica</div>
+  <h2 class="anim" style="--d:.1s">7 ejercicios, <span class="grad">1 archivo</span> de datos</h2>
+  <div class="map anim" id="map" style="--d:.2s"></div>
+</section>
+
+<!-- exercise slides inserted here -->
+
+<section class="slide" data-id="quiz" id="quizSlide">
+  <div class="kicker anim">Reto</div>
+  <h2 class="anim" style="--d:.1s">Quiz <span class="grad">relámpago</span> ⚡</h2>
+  <div class="quiz panel anim" id="quiz" style="--d:.2s;padding:26px 30px"></div>
+</section>
+
+<section class="slide" data-id="end">
+  <div class="kicker anim">Para llevar</div>
+  <h2 class="anim" style="--d:.1s">Buenas <span class="grad">prácticas</span></h2>
+  <div class="cols" style="grid-template-columns:1.1fr .9fr;align-items:center">
+    <div class="keys anim" id="keys" style="--d:.2s"></div>
+    <div class="anim" style="--d:.35s;text-align:center">
+      <div class="robot">📊</div>
+      <div style="font-size:40px;font-weight:900;line-height:1.1;margin:10px 0">¡A crear tu primer<br><span class="grad">informe!</span></div>
+      <p class="lead" style="font-size:18px">Conecta · Limpia · Relaciona · Visualiza · Comparte</p>
+      <div class="row" style="justify-content:center;margin-top:18px"><button class="btn" id="party">🎉 Celebrar</button><button class="btn ghost" id="toStart">↺ Volver al inicio</button></div>
+    </div>
+  </div>
+</section>
+
+</div>
+<canvas id="fx"></canvas>
+<div id="progress"><i></i></div>
+<nav id="nav"><button id="prev" title="Anterior">‹</button><div id="dots"></div><button id="next" title="Siguiente">›</button><span id="count"></span><button id="fs" title="Pantalla completa (F)">⛶</button></nav>
+
+<script>
+const D={"AG": [[0, 0, 1, 3006, 28, 2118], [0, 0, 2, 180, 10, 90], [0, 0, 3, 2230, 43, 1438], [0, 0, 4, 312, 15, 159], [0, 0, 5, 90, 5, 45], [0, 0, 6, 645, 11, 417], [0, 0, 7, 6117, 48, 4368], [0, 0, 8, 1751, 29, 1151], [0, 0, 9, 1390, 26, 886], [0, 0, 10, 972, 47, 495], [0, 0, 11, 4512, 60, 3093], [0, 0, 12, 2265, 37, 1497], [0, 1, 2, 1255, 11, 755], [0, 1, 3, 700, 20, 380], [0, 1, 4, 980, 5, 610], [0, 1, 5, 525, 15, 285], [0, 1, 6, 720, 4, 440], [0, 1, 7, 980, 5, 610], [0, 1, 8, 540, 3, 330], [0, 1, 9, 1325, 13, 793], [0, 1, 10, 1745, 14, 1083], [0, 1, 11, 1320, 6, 840], [0, 1, 12, 720, 10, 432], [0, 2, 1, 205.5, 56, 121.3], [0, 2, 2, 240.3, 54, 152.1], [0, 2, 3, 222.0, 44, 136.0], [0, 2, 4, 1091.1, 291, 643.5], [0, 2, 5, 254.9, 89, 140.9], [0, 2, 6, 261.0, 72, 156.6], [0, 2, 7, 348.4, 67, 227.8], [0, 2, 8, 321.3, 108, 180.3], [0, 2, 9, 52.8, 11, 28.6], [0, 2, 10, 591.2, 115, 377.4], [0, 2, 11, 172.8, 34, 107.6], [0, 2, 12, 301.7, 80, 178.7], [1, 0, 1, 3432, 20, 2496], [1, 0, 2, 420, 21, 213], [1, 0, 3, 125, 5, 65], [1, 0, 4, 1545, 10, 1089], [1, 0, 5, 2165, 24, 1487], [1, 0, 6, 2550, 3, 1920], [1, 0, 7, 420, 2, 300], [1, 0, 8, 864, 16, 567], [1, 0, 9, 4484, 18, 3317], [1, 0, 10, 2622, 7, 1956], [1, 0, 11, 2875, 16, 2089], [1, 0, 12, 6057, 28, 4422], [1, 1, 1, 260, 1, 170], [1, 1, 2, 750, 9, 444], [1, 1, 3, 105, 3, 57], [1, 1, 4, 900, 5, 550], [1, 1, 5, 950, 6, 598], [1, 1, 6, 245, 7, 133], [1, 1, 7, 720, 4, 440], [1, 1, 8, 105, 3, 57], [1, 1, 9, 1155, 16, 697], [1, 1, 10, 540, 3, 330], [1, 1, 11, 540, 3, 330], [1, 1, 12, 1140, 5, 730], [1, 2, 1, 262.0, 74, 151.2], [1, 2, 2, 86.4, 18, 46.8], [1, 2, 4, 95.0, 38, 49.4], [1, 2, 5, 212.5, 85, 110.5], [1, 2, 6, 350.4, 68, 224.8], [1, 2, 7, 106.6, 27, 57.2], [1, 2, 8, 252.8, 91, 132.6], [1, 2, 9, 120.0, 25, 65.0], [1, 2, 11, 518.7, 113, 322.3], [1, 2, 12, 385.5, 112, 221.3], [2, 0, 2, 1002, 13, 681], [2, 0, 4, 630, 3, 450], [2, 0, 5, 270, 15, 135], [2, 0, 6, 1248, 16, 849], [2, 0, 7, 840, 4, 600], [2, 0, 8, 444, 20, 228], [2, 0, 9, 470, 23, 239], [2, 0, 10, 1700, 2, 1280], [2, 0, 11, 225, 9, 117], [2, 0, 12, 2290, 17, 1630], [2, 1, 1, 175, 5, 95], [2, 1, 2, 765, 9, 473], [2, 1, 3, 1990, 15, 1224], [2, 1, 4, 720, 4, 440], [2, 1, 6, 500, 6, 296], [2, 1, 10, 540, 3, 330], [2, 1, 11, 520, 2, 340], [2, 1, 12, 880, 4, 560], [2, 2, 1, 38.4, 8, 20.8], [2, 2, 2, 62.4, 12, 40.8], [2, 2, 4, 367.6, 73, 224.2], [2, 2, 5, 192.0, 40, 104.0], [2, 2, 6, 478.9, 103, 306.1], [2, 2, 7, 348.4, 89, 205.8], [2, 2, 8, 348.4, 67, 227.8], [2, 2, 9, 312.4, 112, 170.8], [2, 2, 10, 366.4, 78, 226.4], [2, 2, 11, 42.5, 17, 22.1], [2, 2, 12, 373.9, 100, 216.1], [3, 0, 2, 2550, 3, 1920], [3, 0, 4, 108, 6, 54], [3, 0, 8, 250, 10, 130], [3, 0, 10, 150, 6, 78], [3, 0, 11, 922, 5, 676], [3, 1, 2, 420, 12, 228], [3, 1, 3, 70, 2, 38], [3, 1, 7, 245, 7, 133], [3, 1, 8, 540, 3, 330], [3, 1, 10, 260, 1, 170], [3, 1, 11, 175, 5, 95], [3, 2, 1, 130.0, 52, 67.6], [3, 2, 3, 214.1, 50, 134.3], [3, 2, 4, 136.3, 34, 84.1], [3, 2, 8, 292.0, 58, 178.0], [3, 2, 12, 202.8, 39, 132.6]], "REG": ["Sierra", "Costa", "Austro", "Amazonía"], "CAT": ["Tecnología", "Oficina", "Papelería"], "PB": [{"id": 1, "title": "Obtener datos de Excel", "icon": "📥", "level": 1, "tables": "Ventas · Productos · Ciudades", "obj": "Conectar Power BI al archivo de práctica y traer las tres tablas.", "steps": ["Abre Power BI Desktop › Inicio › Obtener datos › Libro de Excel.", "Busca y abre «Datos_PowerBI_Practica.xlsx».", "En el Navegador marca las tablas Ventas, Productos y Ciudades (icono de tabla azul).", "Revisa la vista previa de cada tabla.", "Pulsa «Transformar datos» para abrir Power Query (lo usamos en el ejercicio 2).", "Guarda tu archivo como Ventas2026.pbix."], "tips": ["Las tablas (icono azul) crecen solas cuando agregas filas en Excel; las hojas no.", "Cargar = directo al modelo. Transformar datos = primero limpias en Power Query.", "Power BI no modifica tu Excel: solo lee los datos."]}, {"id": 2, "title": "Limpiar con Power Query", "icon": "🧹", "level": 2, "tables": "Ventas", "obj": "Dejar la tabla Ventas limpia: sin filas vacías, nombres bien escritos y canales unificados.", "steps": ["En Power Query selecciona la consulta Ventas.", "Inicio › Quitar filas › Quitar filas en blanco.", "Selecciona la columna Vendedor › Transformar › Formato › Recortar.", "Con Vendedor y Canal seleccionadas (Ctrl + clic): Formato › Poner En Mayúsculas Cada Palabra.", "Vendedor › Dividir columna › Por delimitador › Espacio. Renombra: Nombre y Apellido.", "Revisa los tipos (Fecha, Número entero, Número decimal) y pulsa «Cerrar y aplicar»."], "tips": ["Cada clic queda guardado en «Pasos aplicados»: puedes borrar o editar cualquiera.", "Al actualizar los datos, Power BI repite todos los pasos solo.", "«tienda», «TIENDA» y «Tienda» son 3 valores distintos hasta que los unificas."]}, {"id": 3, "title": "Relacionar tablas", "icon": "🔗", "level": 2, "tables": "Ventas · Productos · Ciudades · Calendario", "obj": "Armar un modelo estrella: Ventas al centro y las tablas de detalle alrededor.", "steps": ["Ve a la vista Modelo (tercer icono de la barra izquierda).", "Revisa las relaciones que Power BI creó solo.", "Si falta alguna, arrastra Productos[IDProducto] sobre Ventas[IDProducto].", "Haz lo mismo con Ciudades[IDCiudad] y Ventas[IDCiudad].", "Crea la tabla Calendario: Modelado › Nueva tabla › pega el código DAX.", "Relaciona Calendario[Date] con Ventas[Fecha] y márcala como tabla de fechas."], "tips": ["Modelo estrella: 1 tabla de hechos (Ventas) + tablas de dimensión (Productos, Ciudades, Calendario).", "La relación correcta es de uno a varios (1:*): un producto aparece en muchas ventas.", "Si tu Power BI usa punto y coma en las fórmulas, cambia las comas por ;"], "code": "Calendario =\nADDCOLUMNS (\n    CALENDAR ( DATE ( 2026, 1, 1 ), DATE ( 2026, 12, 31 ) ),\n    \"Año\", YEAR ( [Date] ),\n    \"NumMes\", MONTH ( [Date] ),\n    \"Mes\", FORMAT ( [Date], \"mmm\" )\n)"}, {"id": 4, "title": "Primeras medidas DAX", "icon": "🧮", "level": 2, "tables": "Ventas", "obj": "Crear las medidas clave del negocio: ventas, unidades, costo y margen.", "steps": ["En el panel Datos selecciona la tabla Ventas.", "Inicio › Nueva medida.", "Copia UNA medida, pégala en la barra de fórmulas y pulsa Enter.", "Repite con cada medida (una por una).", "Formato: Total Ventas y Costo Total en moneda; Margen % en porcentaje.", "Inserta una Tarjeta y arrastra Total Ventas para comprobar el resultado."], "tips": ["Una medida se recalcula sola según los filtros del informe.", "SUMX recorre la tabla fila por fila: Cantidad × Precio.", "DIVIDE evita errores cuando se divide para cero."], "code": "Total Ventas = SUMX ( Ventas, Ventas[Cantidad] * Ventas[PrecioUnitario] )\n\nUnidades = SUM ( Ventas[Cantidad] )\n\nCosto Total = SUMX ( Ventas, Ventas[Cantidad] * RELATED ( Productos[Costo] ) )\n\nMargen % = DIVIDE ( [Total Ventas] - [Costo Total], [Total Ventas] )"}, {"id": 5, "title": "Crear gráficos", "icon": "📊", "level": 1, "tables": "Productos · Calendario", "obj": "Construir tarjetas, un gráfico de barras por categoría y uno de líneas por mes.", "steps": ["Haz clic en un espacio vacío del lienzo.", "Visualizaciones › Gráfico de barras agrupadas: Productos[Categoría] en el Eje Y y Total Ventas en el Eje X.", "Nuevo visual › Gráfico de líneas: Calendario[Mes] en el Eje X y Total Ventas en el Eje Y.", "Ordena los meses: selecciona Calendario[Mes] › Ordenar por columna › NumMes.", "Agrega 3 Tarjetas: Total Ventas, Unidades y Margen %.", "Pon un título claro a cada visual (Formato › General › Título)."], "tips": ["Barras para comparar categorías; líneas para ver la evolución en el tiempo.", "Arrastra los campos a los «pozos» del visual: Eje, Valores, Leyenda.", "Menos es más: 6 a 8 visuales por página como máximo."]}, {"id": 6, "title": "Segmentación e interacción", "icon": "🎛️", "level": 2, "tables": "Ciudades", "obj": "Permitir que cualquiera filtre el informe con un clic.", "steps": ["Visualizaciones › Segmentación de datos.", "Arrastra Ciudades[Región] a la segmentación.", "Haz clic en una región y observa cómo cambian todos los visuales.", "Usa Ctrl + clic para elegir varias regiones.", "Haz clic en una barra del gráfico: los demás visuales también se filtran.", "Formato › Editar interacciones para decidir qué visual filtra a cuál."], "tips": ["La segmentación es el «control remoto» del informe.", "Haz clic de nuevo sobre lo seleccionado para quitar el filtro.", "Prueba la demostración: ¡es interactiva!"]}, {"id": 7, "title": "Publicar y compartir", "icon": "🚀", "level": 1, "tables": "Informe completo", "obj": "Llevar el informe a la nube de Power BI y compartirlo.", "steps": ["Guarda el informe (Archivo › Guardar).", "Inicio › Publicar.", "Inicia sesión con tu cuenta de trabajo o institucional.", "Elige «Mi área de trabajo» › Seleccionar.", "Abre el enlace que aparece en app.powerbi.com.", "Sin licencia para compartir: Archivo › Exportar › Exportar a PDF."], "tips": ["Publicar requiere una cuenta de trabajo o estudiante (no Gmail ni Hotmail).", "Para compartir con otras personas se necesita licencia Pro (o capacidad Premium/Fabric).", "⚠️ «Publicar en la web» deja el informe PÚBLICO para cualquiera: no lo uses con datos reales."]}], "SAMPLE": [[2, "04/01/2026", "LUIS MENA ", "Tienda", 14, 18], [1, "02/01/2026", "Sofía Cano", "Online", 31, 2.5], null, [4, "07/01/2026", "Sofía Cano", "online", 44, 2.5], [12, "14/01/2026", "Diego Paz", "TIENDA", 3, 850], [3, "06/01/2026", "Diego Paz", "Online", 3, 210], [18, "28/01/2026", " Pedro Ríos", "distribuidor", 8, 4.8]], "TOT": [100507.4, 3534, 66784.4], "PROD": [[1, "Laptop", "Tecnología", 850, 640], [2, "Monitor", "Tecnología", 210, 150], [3, "Mouse", "Tecnología", 18, 9], [4, "Teclado", "Tecnología", 25, 13], [5, "Silla ergonómica", "Oficina", 180, 110], [6, "Escritorio", "Oficina", 260, 170], [7, "Lámpara LED", "Oficina", 35, 19], [8, "Resma A4", "Papelería", 5.2, 3.4], [9, "Cuaderno", "Papelería", 2.5, 1.3], [10, "Esferos (caja)", "Papelería", 4.8, 2.6]], "CIU": [[1, "Quito", "Sierra"], [2, "Ambato", "Sierra"], [3, "Riobamba", "Sierra"], [4, "Guayaquil", "Costa"], [5, "Manta", "Costa"], [6, "Cuenca", "Austro"], [7, "Loja", "Austro"], [8, "Tena", "Amazonía"]]};const PB=D.PB,AG=D.AG,REG=D.REG,CAT=D.CAT;
+const MES=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+/* ===== helpers ===== */
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+let timers=[];
+const later=(f,ms)=>{const t=setTimeout(f,ms);timers.push(t);return t};
+const every=(f,ms)=>{const t=setInterval(f,ms);timers.push(t);return t};
+const wait=ms=>new Promise(r=>later(r,ms));
+const clearTimers=()=>{timers.forEach(t=>{clearTimeout(t);clearInterval(t)});timers=[]};
+const TOK={};const alive=k=>{const t=TOK[k]=(TOK[k]||0)+1;return()=>TOK[k]===t};
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const KW='VAR|RETURN|TRUE|FALSE';
+const RE=new RegExp('("[^"\\n]*"?)|(//[^\\n]*)|(\\b\\d+(?:\\.\\d+)?\\b)|\\b('+KW+')\\b|(\\b[A-Z][A-Z]+(?=\\s*\\())|(\\[[^\\]\\n]*\\]?)','g');
+function hl(code){let out='',last=0,m;RE.lastIndex=0;while((m=RE.exec(code))){out+=esc(code.slice(last,m.index));const c=m[1]?'s':m[2]?'c':m[3]?'n':m[4]?'k':m[5]?'f':'k';out+=`<span class="${c}">${esc(m[0])}</span>`;last=RE.lastIndex}return out+esc(code.slice(last))}
+const codeHTML=code=>code.split('\n').map((l,i)=>`<div class="ln" data-n="${i+1}">${hl(l)||' '}</div>`).join('');
+const money=(n,d=0)=>'$'+Number(n).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const num=n=>Number(n).toLocaleString('en-US');
+async function copyText(t,btn){let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(e){}
+  if(!ok){const ta=document.createElement('textarea');ta.value=t;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{ok=document.execCommand('copy')}catch(e){}ta.remove()}
+  btn.textContent=ok?'✅ ¡Copiado!':'Selecciona el código y Ctrl + C';btn.classList.toggle('ok',ok);setTimeout(()=>{btn.textContent='📋 Copiar DAX';btn.classList.remove('ok')},2200)}
+function countUp(el,to,fmt,ms=900){const t0=performance.now();const st=()=>{const p=Math.min(1,(performance.now()-t0)/ms),e=1-Math.pow(1-p,3);el.textContent=fmt(to*e);if(p<1)requestAnimationFrame(st)};requestAnimationFrame(st)}
+/* data aggregation */
+function agg(f={}){const r={v:0,u:0,c:0,cat:[0,0,0],reg:[0,0,0,0],mon:Array(12).fill(0)};
+  AG.forEach(([g,c,m,v,u,co])=>{if(f.regs&&f.regs.length&&!f.regs.includes(g))return;if(f.cat!=null&&f.cat!==c)return;r.v+=v;r.u+=u;r.c+=co;r.cat[c]+=v;r.reg[g]+=v;r.mon[m-1]+=v});
+  r.m=r.v?(r.v-r.c)/r.v:0;return r}
+const ALL=agg();
+function barsInto(el,labels,vals,opt={}){const mx=opt.max||Math.max(...vals,1);
+  if(el.children.length!==labels.length)el.innerHTML=labels.map(l=>`<div class="hb"><span>${l}</span><i><b></b></i></div>`).join('');
+  $$('.hb',el).forEach((h,i)=>{const bar=$('i',h);requestAnimationFrame(()=>{bar.style.width=(vals[i]/mx*(opt.pct||78))+'%'});$('b',h).textContent=opt.fmt?opt.fmt(vals[i]):money(vals[i]);h.classList.toggle('dim',opt.sel!=null&&opt.sel!==i)});return $$('.hb',el)}
+function linePath(vals,W,Hh,pad=14){const mx=Math.max(...vals,1);return vals.map((v,i)=>[pad+i*(W-2*pad)/(vals.length-1),Hh-18-(v/mx)*(Hh-30)])}
+function drawLine(svg,vals,W=400,Hh=110,anim=true){const pts=linePath(vals,W,Hh);const d='M'+pts.map(p=>p.map(x=>x.toFixed(1)).join(',')).join(' L');
+  svg.setAttribute('viewBox',`0 0 ${W} ${Hh}`);
+  svg.innerHTML=`<path class="ar" d="${d} L${pts[pts.length-1][0]},${Hh-18} L${pts[0][0]},${Hh-18} Z"/><path class="ln2" d="${d}"/>`+pts.map((p,i)=>`<circle cx="${p[0]}" cy="${p[1]}" r="2.6"/>${i%2===0?`<text x="${p[0]}" y="${Hh-4}" text-anchor="middle">${MES[i]}</text>`:''}`).join('');
+  if(anim){const pl=$('.ln2',svg),L=pl.getTotalLength();pl.style.strokeDasharray=L;pl.style.strokeDashoffset=L;pl.getBoundingClientRect();pl.style.transition='stroke-dashoffset 1.2s ease';pl.style.strokeDashoffset=0}}
+function tweenLine(svg,from,to,W,Hh,ms=450){const t0=performance.now();const st=()=>{const p=Math.min(1,(performance.now()-t0)/ms),e=1-Math.pow(1-p,3);drawLine(svg,to.map((v,i)=>from[i]+(v-from[i])*e),W,Hh,false);if(p<1)requestAnimationFrame(st)};requestAnimationFrame(st)}
+
+/* ===== build exercise slides ===== */
+const stage=$('#stage');
+const fmtStep=s=>esc(s).replace(/(Ctrl \+ clic)/g,'<kbd>$1</kbd>').replace(/«(.*?)»/g,'<b>$1</b>');
+PB.forEach(e=>{const s=document.createElement('section');s.className='slide';s.dataset.id='ex'+e.id;
+  const tab2=e.code?'📋 DAX para copiar':'💡 Consejos';
+  s.innerHTML=`<div class="exhead"><div><div class="kicker anim">Ejercicio ${e.id} de ${PB.length}</div><h2 class="anim" style="--d:.1s">${e.icon} ${esc(e.title)}</h2></div><div class="exb anim" style="--d:.2s"><span class="sbadge" style="color:#1b2333">📊 Tablas: <b style="color:#b58900">${esc(e.tables)}</b></span><span class="stars">${'★'.repeat(e.level)}<i>${'★'.repeat(3-e.level)}</i></span></div></div>
+  <div class="cols" style="grid-template-columns:.88fr 1.12fr;gap:28px">
+    <div class="anim" style="--d:.2s"><div class="obj">🎯 ${esc(e.obj)}</div><div class="lbl2">PASOS <span>· toca cada paso para marcarlo</span></div><ol class="tsteps">${e.steps.map(x=>`<li>${fmtStep(x)}</li>`).join('')}</ol></div>
+    <div class="anim" style="--d:.3s"><div class="dtabs"><button class="on" data-v="d">▶ Demostración</button><button data-v="c">${tab2}</button></div>
+      <div class="dview dv-d on"><div class="demo" id="demo${e.id}"></div></div>
+      <div class="dview dv-c"><ul class="what">${e.tips.map(w=>`<li>${esc(w)}</li>`).join('')}</ul>${e.code?`<div class="codebox"><button class="copy">📋 Copiar DAX</button><div class="code sm">${codeHTML(e.code)}</div></div>`:''}</div>
+    </div></div>`;
+  stage.insertBefore(s,$('#quizSlide'));
+  $$('.tsteps li',s).forEach(li=>li.onclick=()=>li.classList.toggle('done'));
+  $$('.dtabs button',s).forEach(b=>b.onclick=()=>{$$('.dtabs button',s).forEach(x=>x.classList.toggle('on',x===b));$('.dv-d',s).classList.toggle('on',b.dataset.v==='d');$('.dv-c',s).classList.toggle('on',b.dataset.v==='c')});
+  if(e.code)$('.copy',s).onclick=ev=>copyText(e.code,ev.currentTarget);
+});
+
+/* ===== stage & nav ===== */
+let S=1;
+function fit(){S=Math.min(innerWidth/1280,innerHeight/720);stage.style.transform=`translate(-50%,-50%) scale(${S})`;bgResize()}
+const slides=$$('.slide');const H={};let cur=null;
+const dots=$('#dots');slides.forEach((s,i)=>{const b=document.createElement('b');b.title='Diapositiva '+(i+1);b.onclick=()=>go(i);dots.appendChild(b)});
+const idx=id=>slides.findIndex(s=>s.dataset.id===id);
+function go(n){n=Math.max(0,Math.min(slides.length-1,n));if(n===cur)return;
+  if(cur!==null){const h=H[slides[cur].dataset.id];h&&h.leave&&h.leave()}
+  clearTimers();cur=n;
+  slides.forEach((s,i)=>{s.classList.toggle('active',i===n);s.classList.toggle('past',i<n)});
+  $('#progress i').style.width=((n+1)/slides.length*100)+'%';
+  $$('#dots b').forEach((b,i)=>b.classList.toggle('on',i===n));
+  $('#count').textContent=`${n+1} / ${slides.length}`;
+  try{history.replaceState(null,'','#'+(n+1))}catch(e){}
+  const h=H[slides[n].dataset.id];if(h&&h.enter)later(()=>h.enter(),60)}
+$('#prev').onclick=()=>go(cur-1);$('#next').onclick=()=>go(cur+1);
+function toggleFs(){try{if(!document.fullscreenElement){const r=document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();r&&r.catch&&r.catch(()=>{})}else document.exitFullscreen()}catch(e){}}
+$('#fs').onclick=toggleFs;
+addEventListener('keydown',e=>{if(/INPUT|TEXTAREA/.test(e.target.tagName)||e.target.isContentEditable)return;
+  if(['ArrowRight','PageDown'].includes(e.key)){e.preventDefault();go(cur+1)}
+  else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();go(cur-1)}
+  else if(e.key==='Home')go(0);else if(e.key==='End')go(slides.length-1);
+  else if(e.key==='f'||e.key==='F')toggleFs()});
+
+/* ===== background & confetti ===== */
+const bg=$('#bg'),bx=bg.getContext('2d'),fx=$('#fx'),fctx=fx.getContext('2d');let BW,BH,dpr=Math.min(devicePixelRatio||1,2),mx=0,my=0;
+const WORDS=['SUM','DAX','KPI','📊','📈','Σ','%','Medida','Ventas','1:*','Power Query','.pbix','Filtro','Tarjeta','CALENDAR','DIVIDE','Región','Mes'];
+let toks=[];
+function bgResize(){BW=innerWidth;BH=innerHeight;[bg,fx].forEach(c=>{c.width=BW*dpr;c.height=BH*dpr});bx.setTransform(dpr,0,0,dpr,0,0);fctx.setTransform(dpr,0,0,dpr,0,0)}
+const spawn=init=>({x:Math.random()*BW,y:init?Math.random()*BH:BH+30,v:.2+Math.random()*.5,t:WORDS[Math.random()*WORDS.length|0],s:11+Math.random()*13,a:.05+Math.random()*.1,z:.3+Math.random()});
+addEventListener('pointermove',e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5});
+let gt=0;function bgLoop(){gt+=.25;bx.clearRect(0,0,BW,BH);
+  const g=bx.createRadialGradient(BW*(.25+mx*.1),BH*(.1+my*.1),0,BW*.25,BH*.1,BW*.85);g.addColorStop(0,'rgba(242,200,17,.12)');g.addColorStop(1,'rgba(0,0,0,0)');bx.fillStyle=g;bx.fillRect(0,0,BW,BH);
+  const g2=bx.createRadialGradient(BW*.9,BH*.95,0,BW*.9,BH*.95,BW*.5);g2.addColorStop(0,'rgba(76,201,240,.08)');g2.addColorStop(1,'rgba(0,0,0,0)');bx.fillStyle=g2;bx.fillRect(0,0,BW,BH);
+  bx.strokeStyle='rgba(242,200,17,.04)';bx.lineWidth=1;bx.beginPath();const sp=48,oy=gt%sp;
+  for(let x=(mx*-20)%sp;x<BW;x+=sp){bx.moveTo(x,0);bx.lineTo(x,BH)}for(let y=-oy;y<BH;y+=sp/2){bx.moveTo(0,y);bx.lineTo(BW,y)}bx.stroke();
+  toks.forEach(t=>{bx.font=`${t.s}px Consolas,monospace`;bx.fillStyle=`rgba(255,216,77,${t.a})`;bx.fillText(t.t,t.x+mx*t.z*40,t.y+my*t.z*40);t.y-=t.v*t.z;if(t.y<-30)Object.assign(t,spawn(false))});
+  requestAnimationFrame(bgLoop)}
+let parts=[],fxRun=false;
+function confetti(x=innerWidth/2,y=innerHeight/2,n=120){const C=['#f2c811','#ff9f43','#4cc9f0','#ff5d73','#b388ff','#ffffff'];for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,sp=3+Math.random()*9;parts.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-6,s:5+Math.random()*7,c:C[i%C.length],r:Math.random()*6,vr:(Math.random()-.5)*.4,l:0,L:70+Math.random()*70})}if(!fxRun){fxRun=true;requestAnimationFrame(fxLoop)}}
+function fxLoop(){fctx.clearRect(0,0,BW,BH);parts=parts.filter(p=>p.l<p.L);parts.forEach(p=>{p.l++;p.vy+=.28;p.vx*=.985;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;fctx.save();fctx.globalAlpha=Math.max(0,1-p.l/p.L);fctx.translate(p.x,p.y);fctx.rotate(p.r);fctx.fillStyle=p.c;fctx.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);fctx.restore()});if(parts.length)requestAnimationFrame(fxLoop);else{fxRun=false;fctx.clearRect(0,0,BW,BH)}}
+const burst=(el,n=80)=>{const r=el.getBoundingClientRect();confetti(r.left+r.width/2,r.top+r.height/2,n)};
+
+/* ===== title ===== */
+(()=>{const fl=$('#floaters');const W=['Σ Total Ventas','📈','Margen %','🍩','DAX','KPI','1 : *','🃏 Tarjeta','📥 Excel','🎛️ Filtro','Power Query','.pbix','📊','CALENDAR()','🚀','DIVIDE()'];
+  W.forEach((w,i)=>{const d=document.createElement('div');d.className='fcell';d.style.borderColor='rgba(242,200,17,.35)';d.style.background='rgba(242,200,17,.08)';d.style.color='rgba(255,230,150,.6)';d.textContent=w;const top=i%2===0;d.style.left=(Math.floor(i/2)*12.5+Math.random()*5)+'%';d.style.top=(top?2+Math.random()*12:86+Math.random()*7)+'%';d.style.animationDelay=(-Math.random()*8)+'s';d.style.animationDuration=(6+Math.random()*6)+'s';d.style.setProperty('--r',(Math.random()*14-7)+'deg');fl.appendChild(d)});
+  H.title={enter(){const ok=alive('title');(async()=>{while(ok()){$('#tK1').textContent='$0';$('#tK2').textContent='0';$('#tK3').textContent='0%';$('#tBars').innerHTML='';$('#tLine').innerHTML='';await wait(500);if(!ok())return;
+    countUp($('#tK1'),ALL.v,v=>money(v));countUp($('#tK2'),ALL.u,v=>num(Math.round(v)));countUp($('#tK3'),ALL.m*100,v=>v.toFixed(1)+'%');
+    drawLine($('#tLine'),ALL.mon);barsInto($('#tBars'),CAT.map(c=>c.slice(0,6)+'.'),ALL.cat,{fmt:v=>'$'+Math.round(v/1000)+'k',pct:62});await wait(5200)}})()}}})();
+
+/* ===== what (pipeline) ===== */
+(()=>{const src=[['📗 Excel',40],['📄 CSV',115],['🗄️ SQL',190],['🌐 Web',265]],out=[['📊 Informes',70],['🧭 Paneles',170],['📱 Móvil',270]];
+  let L='',N='';src.forEach(([t,y],i)=>{L+=`<path class="lnk" id="pl${i}" d="M120,${y+20} C210,${y+20} 220,170 274,170"/>`;N+=`<g class="node"><rect x="10" y="${y}" width="110" height="40" rx="10"/><text x="65" y="${y+26}" text-anchor="middle">${t}</text></g>`});
+  out.forEach(([t,y],i)=>{L+=`<path class="lnk" id="po${i}" d="M366,170 C420,170 430,${y+20} 510,${y+20}"/>`;N+=`<g class="node"><rect x="510" y="${y}" width="120" height="40" rx="10" style="stroke:#f2c811"/><text x="570" y="${y+26}" text-anchor="middle">${t}</text></g>`});
+  src.forEach((_,i)=>{L+=`<circle r="5" fill="#4cc9f0"><animateMotion dur="2.4s" begin="${i*.5}s" repeatCount="indefinite"><mpath href="#pl${i}"/></animateMotion></circle>`});
+  out.forEach((_,i)=>{L+=`<circle r="5" fill="#f2c811"><animateMotion dur="2.2s" begin="${1+i*.6}s" repeatCount="indefinite"><mpath href="#po${i}"/></animateMotion></circle>`});
+  $('#pipeLinks').innerHTML=L;$('#pipeNodes').innerHTML=N})();
+
+/* ===== parts (flip) ===== */
+$$('.flip').forEach(f=>f.onclick=()=>f.classList.toggle('flipped'));
+H.parts={enter(){$$('.flip').forEach(f=>f.classList.remove('flipped'));const fl=$$('.flip');let i=0;every(()=>{fl.forEach(f=>f.classList.remove('flipped'));if(i<fl.length)fl[i].classList.add('flipped');i++;if(i>fl.length)i=0},2300)}};
+$$('.flip').forEach(f=>f.addEventListener('mouseenter',()=>{clearTimers();$$('.flip').forEach(x=>x!==f&&x.classList.remove('flipped'))}));
+
+/* ===== tour ===== */
+(()=>{const box=$('#pbd'),cur=$('#curT');const Z=['#zRib','#zViews','#zCanvas','#zFilt','#zVis','#zData'];
+  const pos=el=>{const r=el.getBoundingClientRect(),b=box.getBoundingClientRect();return[(r.left+r.width/2-b.left)/S,(r.top+r.height/2-b.top)/S]};
+  const step=i=>{$$('#stepsT li').forEach((l,j)=>{l.classList.toggle('on',j===i);l.classList.toggle('done',j<i)});Z.forEach((z,j)=>$(z).classList.toggle('hl',j===i))};
+  async function run(){const ok=alive('tour');step(-1);cur.style.transition='none';cur.style.transform='translate(400px,250px)';void cur.offsetWidth;cur.style.transition='';await wait(800);
+    for(let i=0;i<Z.length;i++){if(!ok())return;step(i);const[x,y]=pos($(Z[i]));cur.style.transform=`translate(${x}px,${y}px)`;
+      if(i===1){await wait(900);const sp=$$('#zViews span');for(const s of [1,2,0]){if(!ok())return;sp.forEach((x,j)=>x.classList.toggle('on',j===s));await wait(550)}}else await wait(2000)}
+    if(!ok())return;step(6);Z.forEach(z=>$(z).classList.remove('hl'))}
+  $('#tourAgain').onclick=run;H.tour={enter:run,leave(){Z.forEach(z=>$(z).classList.remove('hl'))}}})();
+
+/* ===== flow ===== */
+(()=>{const tks=$$('#track .tk'),hps=$$('.howview .hp');let k=0,user=false;
+  function set(i){k=i;tks.forEach((t,j)=>{t.classList.toggle('on',j===i);t.classList.toggle('done',j<i)});hps.forEach((p,j)=>p.classList.toggle('on',j===i));$('#fillline').style.width=(i/(tks.length-1)*84)+'%';
+    hps[i].querySelectorAll('[style*="animation-delay"],.srcs div,.mini-steps div').forEach(x=>{x.style.animationName='none';void x.offsetWidth;x.style.animationName=''});
+    if(i===3){$('#flowBars').innerHTML='';later(()=>barsInto($('#flowBars'),CAT,ALL.cat,{fmt:v=>'$'+Math.round(v/1000)+'k',pct:62}),200)}
+    if(i===4)later(()=>burst($('.cloud'),40),600)}
+  tks.forEach((t,i)=>t.onclick=()=>{user=true;set(i)});
+  H.flow={enter(){user=false;set(0);every(()=>{if(!user)set((k+1)%tks.length)},3300)}}})();
+
+/* ===== chooser ===== */
+(()=>{const meta=120000;
+ const Q=[['📊','¿Qué categoría vende más?','Comparar categorías','bars','<b>Barras</b>: comparan valores entre categorías. Ordénalas de mayor a menor.'],
+  ['📈','¿Cómo evolucionan las ventas?','Tendencia en el tiempo','line','<b>Líneas</b>: muestran la evolución mes a mes. Aquí se ve el pico de diciembre.'],
+  ['🍩','¿Cuánto aporta cada región?','Parte de un todo','donut','<b>Anillo</b>: partes de un total. Úsalo con pocas categorías (máximo 5).'],
+  ['🃏','¿Cuánto vendimos en total?','Un número clave','card','<b>Tarjeta</b>: un indicador grande y claro. Ideal arriba del informe.'],
+  ['▦','¿Cuánto vendió cada región en cada categoría?','Ver el detalle','matrix','<b>Matriz</b>: cruza dos dimensiones, como una tabla dinámica de Excel.'],
+  ['⏲️','¿Estamos cerca de la meta?','Avance contra un objetivo','gauge','<b>Medidor</b>: compara el valor actual con una meta (aquí, un ejemplo de $120,000).']];
+ $('#qList').innerHTML=Q.map((q,i)=>`<button class="qbtn" data-i="${i}">${q[0]} ${q[1]}<small>${q[2]}</small></button>`).join('');
+ let user=false,ci=0;const A=$('#chArea');
+ function show(i){ci=i;$$('.qbtn').forEach((b,j)=>b.classList.toggle('on',j===i));const t=Q[i][3];$('#chExp').innerHTML=Q[i][4];
+  if(t==='bars'){A.innerHTML='<div class="vt">Total ventas por categoría</div><div id="cb" style="margin-top:30px"></div>';const o=CAT.map((c,j)=>[c,ALL.cat[j]]).sort((a,b)=>b[1]-a[1]);later(()=>barsInto($('#cb'),o.map(x=>x[0]),o.map(x=>x[1])),50);$$('#cb .hb').forEach(h=>{h.style.gridTemplateColumns='100px 1fr';h.style.fontSize='14px';$('i',h).style.height='38px'})}
+  if(t==='line'){A.innerHTML='<div class="vt">Total ventas por mes · 2026</div><svg class="lsvg" id="cl" height="280"></svg>';drawLine($('#cl'),ALL.mon,600,280)}
+  if(t==='donut'){const C=['#f2c811','#4cc9f0','#ff9f43','#b388ff'];const tot=ALL.v;let off=0;const R=90,P=2*Math.PI*R;
+    A.innerHTML='<div class="vt">Participación por región</div><div style="display:flex;align-items:center;gap:30px;justify-content:center;margin-top:16px"><svg width="240" height="240" viewBox="0 0 240 240" style="transform:rotate(-90deg)">'+REG.map((r,j)=>{const f=ALL.reg[j]/tot,s=`<circle cx="120" cy="120" r="${R}" fill="none" stroke="${C[j]}" stroke-width="42" stroke-dasharray="0 ${P}" stroke-dashoffset="${-off*P}" data-f="${f}" style="transition:stroke-dasharray .9s ${j*.15}s ease"/>`;off+=f;return s}).join('')+'</svg><div>'+REG.map((r,j)=>`<div style="margin:8px 0;font-size:14px"><span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:${C[j]};margin-right:8px"></span>${r} <b style="color:#222">${(ALL.reg[j]/tot*100).toFixed(1)}%</b></div>`).join('')+'</div></div>';
+    later(()=>$$('circle',A).forEach(c=>c.setAttribute('stroke-dasharray',`${c.dataset.f*P} ${P}`)),60)}
+  if(t==='card'){A.innerHTML='<div class="vt">Indicador clave</div><div style="display:grid;place-items:center;height:250px"><div style="text-align:center"><div id="cc" style="font:900 72px var(--sans);color:#1b2333">$0</div><div style="font-size:16px;color:#667">Total ventas 2026</div></div></div>';countUp($('#cc'),ALL.v,v=>money(v),1200)}
+  if(t==='matrix'){const by={};AG.forEach(([g,c,m,v])=>{by[g+'_'+c]=(by[g+'_'+c]||0)+v});let mxv=0;Object.values(by).forEach(v=>mxv=Math.max(mxv,v));
+    A.innerHTML='<div class="vt">Ventas por región y categoría</div><table class="mtx"><thead><tr><th>Región</th>'+CAT.map(c=>`<th>${c}</th>`).join('')+'<th>Total</th></tr></thead><tbody>'+REG.map((r,g)=>`<tr style="animation:rise .4s ${g*.1}s both"><td>${r}</td>${CAT.map((c,j)=>{const v=by[g+'_'+j]||0;return `<td class="${v===mxv?'hot':''}">${money(v)}</td>`}).join('')}<td><b>${money(ALL.reg[g])}</b></td></tr>`).join('')+`<tr class="tt"><td>Total</td>${ALL.cat.map(v=>`<td>${money(v)}</td>`).join('')}<td>${money(ALL.v)}</td></tr></tbody></table>`}
+  if(t==='gauge'){const f=Math.min(1,ALL.v/meta),R=110,P=Math.PI*R;A.innerHTML=`<div class="vt">Ventas vs. meta (ejemplo)</div><div style="display:grid;place-items:center;margin-top:20px"><svg width="300" height="170" viewBox="0 0 300 170"><path d="M40,150 A110,110 0 0 1 260,150" fill="none" stroke="#eee" stroke-width="34"/><path id="gg" d="M40,150 A110,110 0 0 1 260,150" fill="none" stroke="#f2c811" stroke-width="34" stroke-dasharray="0 ${P}" style="transition:stroke-dasharray 1.2s ease"/><text x="150" y="140" text-anchor="middle" style="font:900 34px var(--sans);fill:#1b2333">${Math.round(f*100)}%</text></svg><div style="font-size:15px;color:#555">${money(ALL.v)} de ${money(meta)}</div></div>`;later(()=>$('#gg').setAttribute('stroke-dasharray',`${f*P} ${P}`),60)}}
+ $$('.qbtn').forEach(b=>b.onclick=()=>{user=true;show(+b.dataset.i)});
+ H.choose={enter(){user=false;show(0);every(()=>{if(!user)show((ci+1)%Q.length)},3800)}}})();
+
+/* ===== map ===== */
+$('#map').innerHTML=PB.map((e,i)=>`<div class="mc" data-go="ex${e.id}"><span class="no">${e.id}</span><div class="ic" style="animation-delay:${i*.3}s">${e.icon}</div><h3>${esc(e.title)}</h3><div class="sh" style="color:#ffd84d">📊 ${esc(e.tables)}</div><div class="st">${'★'.repeat(e.level)}<i>${'★'.repeat(3-e.level)}</i></div></div>`).join('')+`<a class="mc xls" href="Datos_PowerBI_Practica.xlsx" download target="_blank" style="text-decoration:none;color:inherit;display:block"><div class="ic">📥</div><h3>Descargar datos de práctica</h3><div class="sh" style="color:#ffd84d">Datos_PowerBI_Practica.xlsx</div><p class="muted" style="font-size:13px;margin-top:6px">⬇ Ventas, Productos y Ciudades + instrucciones.</p></a>`;
+$$('#map .mc[data-go]').forEach(m=>m.onclick=()=>go(idx(m.dataset.go)));
+
+/* ===== exercise demos ===== */
+const msgHTML='<div class="xmodal msgm"><div class="xm-h" style="background:#1b2333">Power BI Desktop</div><div class="xm-b msgt" style="font-size:16px;padding:20px 18px"></div><div class="xm-f"><button class="xbtn" style="background:#f2c811;border-color:#c9a000;color:#1a1300">Aceptar</button></div></div>';
+function showMsg(demo,text,auto=2400){const m=$('.msgm',demo);$('.msgt',m).textContent=text;m.classList.add('open');burst(m,40);return new Promise(r=>{const done=()=>{m.classList.remove('open');r()};$('.xbtn',m).onclick=done;later(done,auto)})}
+function ctrl(demo,label,note=''){demo.innerHTML=`<div class="dctrl"><button class="btn run">${label}</button><button class="btn ghost rst" title="Reiniciar">↺</button><span class="dnote">${note}</span></div><div class="dbody"></div>`+msgHTML;return $('.dbody',demo)}
+const stepsOf=id=>$$(`[data-id="ex${id}"] .tsteps li`);
+const markStep=(id,i)=>stepsOf(id).forEach((l,j)=>l.classList.toggle('on',j===i));
+const DEMO={};
+
+// 1 · obtener datos
+DEMO[1]=(()=>{const d=$('#demo1');const body=ctrl(d,'▶ Ver demostración','El Navegador de Power BI');
+  const PV={Ventas:[['IDVenta','Fecha','IDProducto','Vendedor','Canal','Cantidad'],...D.SAMPLE.filter(Boolean).slice(0,5).map(r=>[r[0],r[1],'…',r[2].trim()||r[2],r[3],r[4]])],
+    Productos:[['IDProducto','Producto','Categoría','Costo'],...D.PROD.slice(0,6).map(p=>[p[0],p[1],p[2],p[4]])],
+    Ciudades:[['IDCiudad','Ciudad','Región'],...D.CIU.slice(0,6)]};
+  body.innerHTML=`<div class="pbwin"><div class="pbh">Navegador</div><div class="nav2"><div class="nl"><div style="margin-bottom:6px">📁 <b>Datos_PowerBI_Practica.xlsx</b></div>${['Ventas','Productos','Ciudades'].map(t=>`<div class="it" data-t="${t}"><span class="cb">✓</span>▦ ${t}</div>`).join('')}<div class="it sheet"><span class="cb"></span>📄 Datos_Ventas</div><div class="it sheet"><span class="cb"></span>📄 Instrucciones</div></div><div class="np"><div class="npt" id="npt1">Vista previa</div><div id="np1" style="color:#999;font-size:12px">Selecciona una tabla…</div></div></div><div class="pbf"><span>Cargar</span><span class="hot" id="tr1">Transformar datos</span><span>Cancelar</span></div></div><div class="fields" id="fl1"></div>`;
+  const prev=t=>{const R=PV[t];$('#npt1').textContent='Vista previa · '+t;$('#np1').innerHTML=`<table><tr>${R[0].map(h=>`<th>${h}</th>`).join('')}</tr>${R.slice(1).map(r=>`<tr>${r.map(v=>`<td>${esc(v)}</td>`).join('')}</tr>`).join('')}</table>`};
+  $$('.nl .it[data-t]',d).forEach(it=>it.onclick=()=>{$('.cb',it).classList.toggle('on');it.classList.add('sel');$$('.nl .it',d).forEach(x=>x!==it&&x.classList.remove('sel'));prev(it.dataset.t)});
+  function reset(){alive('d1');$$('.nl .it',d).forEach(it=>{it.classList.remove('sel');const c=$('.cb',it);c&&c.classList.remove('on')});$('#np1').innerHTML='Selecciona una tabla…';$('#npt1').textContent='Vista previa';$('#tr1').classList.remove('pul');$('#fl1').innerHTML='';markStep(1,-1)}
+  async function run(){reset();const ok=alive('d1');markStep(1,0);await wait(700);if(!ok())return;markStep(1,1);await wait(700);
+    for(const t of ['Ventas','Productos','Ciudades']){if(!ok())return;markStep(1,2);const it=$(`.nl .it[data-t="${t}"]`,d);$$('.nl .it',d).forEach(x=>x.classList.remove('sel'));it.classList.add('sel');$('.cb',it).classList.add('on');prev(t);await wait(400);markStep(1,3);await wait(1000)}
+    if(!ok())return;markStep(1,4);$('#tr1').classList.add('pul');await wait(1300);if(!ok())return;
+    $('#fl1').innerHTML='<span class="muted" style="font-size:13px">Panel Datos:</span>'+['Ventas','Productos','Ciudades'].map((t,i)=>`<span class="fchip" style="animation-delay:${i*.15}s">▦ ${t}</span>`).join('');markStep(1,5);burst($('#fl1'),40);await wait(1800);markStep(1,-1)}
+  $('.run',d).onclick=run;$('.rst',d).onclick=reset;reset();return{reset,run,auto:true}})();
+
+// 2 · power query
+DEMO[2]=(()=>{const d=$('#demo2');const body=ctrl(d,'▶ Aplicar los pasos','<span class="sp" style="color:#111;padding:0 4px">·</span> = espacio sobrante');
+  body.innerHTML='<div class="pq"><div><div class="pqt" id="pq2"></div><div class="cya" id="cya2">Cerrar y aplicar</div></div><div class="applied"><div class="t">PASOS APLICADOS</div><div id="ap2"></div></div></div>';
+  const dt=n=>n?'<u class="sp">'+'·'.repeat(n)+'</u>':'';const vis=s=>{const m=String(s).match(/^(\s*)(.*?)(\s*)$/);return dt(m[1].length)+esc(m[2])+dt(m[3].length)};
+  const tc=s=>s.toLowerCase().replace(/(^|\s)(\S)/g,(m,a,b)=>a+b.toUpperCase());
+  let st;
+  function render(chg=[]){const cols=st.split?['Nombre','Apellido','Canal','Cant.','Precio']:['Vendedor','Canal','Cant.','Precio'];const ty=st.split?['ABC','ABC','ABC','123','1.2']:['ABC','ABC','123','1.2'];
+    const gt=st.split?'1fr 1fr 1.1fr 56px 62px':'1.7fr 1.1fr 56px 62px';
+    let h=`<div class="pqr hd" style="grid-template-columns:${gt}">${cols.map((c,i)=>`<span><span class="ty">${ty[i]}</span>${c}</span>`).join('')}</div>`;
+    st.rows.forEach((r,i)=>{if(r===null){h+=`<div class="pqr blank${st.noBlank?' gone':''}" style="grid-template-columns:${gt}">${cols.map(()=>'<span>null</span>').join('')}</div>`;return}
+      const vals=st.split?[...r.v.split(' '),r.c,r.q,r.p]:[r.v,r.c,r.q,r.p];
+      h+=`<div class="pqr" style="grid-template-columns:${gt}">${vals.map((v,j)=>`<span class="${chg.includes(j)&&r.ch?'chg':''}">${j<(st.split?3:2)?vis(v):esc(v)}</span>`).join('')}</div>`});
+    $('#pq2').innerHTML=h}
+  const addStep=(t,neu=true)=>{$$('#ap2 .s').forEach(x=>x.classList.remove('new'));$('#ap2').insertAdjacentHTML('beforeend',`<div class="s${neu?' new':''}">⚙️ ${t}</div>`)};
+  function reset(){alive('d2');st={rows:D.SAMPLE.map(r=>r&&{v:r[2],c:r[3],q:r[4],p:r[5],ch:false}),split:false,noBlank:false};render();$('#ap2').innerHTML='';addStep('Origen',false);addStep('Navegación',false);addStep('Tipo cambiado',false);$('#cya2').classList.remove('on');markStep(2,-1)}
+  async function run(){reset();const ok=alive('d2');markStep(2,0);await wait(800);if(!ok())return;
+    markStep(2,1);st.noBlank=true;render();addStep('Filas en blanco quitadas');await wait(1300);if(!ok())return;
+    markStep(2,2);st.rows.forEach(r=>{if(r){const t=r.v.trim();r.ch=t!==r.v;r.v=t}});render([0]);addStep('Texto recortado');await wait(1500);if(!ok())return;
+    markStep(2,3);st.rows.forEach(r=>{if(r){const a=tc(r.v),b=tc(r.c);r.ch=a!==r.v||b!==r.c;r.v=a;r.c=b}});render([0,1]);addStep('Poner En Mayúsculas Cada Palabra');await wait(1500);if(!ok())return;
+    markStep(2,4);st.split=true;st.rows.forEach(r=>{if(r)r.ch=true});render([0,1]);addStep('Dividir columna por delimitador');await wait(500);addStep('Columnas con nombre cambiado');await wait(1200);if(!ok())return;
+    markStep(2,5);st.rows.forEach(r=>{if(r)r.ch=false});render();$('#cya2').classList.add('on');await wait(900);await showMsg(d,'Cambios aplicados: la tabla Ventas está limpia ✅');markStep(2,-1)}
+  $('.run',d).onclick=run;$('.rst',d).onclick=reset;reset();return{reset,run,auto:true}})();
+
+// 3 · modelo
+DEMO[3]=(()=>{const d=$('#demo3');const body=ctrl(d,'▶ Crear relaciones','Vista Modelo');
+  const T={Productos:{x:16,y:18,f:['IDProducto','Producto','Categoría','Costo'],k:'IDProducto'},Ciudades:{x:16,y:200,f:['IDCiudad','Ciudad','Región'],k:'IDCiudad'},
+    Ventas:{x:222,y:56,f:['IDVenta','Fecha','IDProducto','IDCiudad','Cantidad','PrecioUnitario'],fact:1},Calendario:{x:428,y:110,f:['Date','Año','NumMes','Mes'],k:'Date',hid:1}};
+  body.innerHTML='<div class="mdl" id="mdl3"><svg id="sv3"></svg>'+Object.entries(T).map(([n,t])=>`<div class="mt${t.fact?' fact':''}" id="t3${n}" style="left:${t.x}px;top:${t.y}px"><div class="mh">▦ ${n}</div>${t.f.map(f=>`<div class="f${f===t.k?' key':''}" data-f="${f}">${f===t.k?'🔑 ':''}${f}</div>`).join('')}</div>`).join('')+'<div class="daxchip" id="dx3">Calendario = ADDCOLUMNS ( CALENDAR ( … ) )</div></div>';
+  const R=[['Productos','IDProducto','Ventas','IDProducto'],['Ciudades','IDCiudad','Ventas','IDCiudad'],['Calendario','Date','Ventas','Fecha']];
+  const pt=(tb,f,side)=>{const m=$('#mdl3').getBoundingClientRect(),r=$(`#t3${tb} .f[data-f="${f}"]`).getBoundingClientRect();return[(side==='r'?r.right:r.left)-m.left,r.top+r.height/2-m.top].map(v=>v/S)};
+  function drawRel(i){const[a,fa,b,fb]=R[i];const rev=a==='Calendario';const p1=pt(a,fa,rev?'l':'r'),p2=pt(b,fb,rev?'r':'l');const dx=rev?-50:50;
+    const sv=$('#sv3');sv.insertAdjacentHTML('beforeend',`<path id="rp${i}" d="M${p1[0]},${p1[1]} C${p1[0]+dx},${p1[1]} ${p2[0]-dx},${p2[1]} ${p2[0]},${p2[1]}"/><text class="lb" id="l1${i}" x="${p1[0]+(rev?-14:8)}" y="${p1[1]-6}">1</text><text class="lb" id="l2${i}" x="${p2[0]+(rev?6:-14)}" y="${p2[1]-6}">*</text>`);
+    const p=$('#rp'+i),L=p.getTotalLength();p.style.strokeDasharray=L;p.style.strokeDashoffset=L;p.getBoundingClientRect();p.style.strokeDashoffset=0;
+    [$(`#t3${a} .f[data-f="${fa}"]`),$(`#t3${b} .f[data-f="${fb}"]`)].forEach(x=>{x.classList.add('glow');later(()=>x.classList.remove('glow'),1400)});
+    later(()=>{$('#l1'+i).classList.add('on');$('#l2'+i).classList.add('on')},800)}
+  function reset(){alive('d3');$('#sv3').innerHTML='';$('#t3Calendario').classList.add('hid');$('#dx3').classList.remove('on');markStep(3,-1)}
+  async function run(){reset();const ok=alive('d3');markStep(3,0);await wait(900);if(!ok())return;markStep(3,1);await wait(800);
+    markStep(3,2);drawRel(0);await wait(1600);if(!ok())return;markStep(3,3);drawRel(1);await wait(1600);if(!ok())return;
+    markStep(3,4);$('#dx3').classList.add('on');await wait(700);$('#t3Calendario').classList.remove('hid');await wait(1000);if(!ok())return;
+    markStep(3,5);drawRel(2);await wait(1400);await showMsg(d,'Modelo estrella listo: Ventas al centro ⭐');markStep(3,-1)}
+  $('.run',d).onclick=run;$('.rst',d).onclick=reset;reset();return{reset,run,auto:true}})();
+
+// 4 · medidas
+DEMO[4]=(()=>{const d=$('#demo4');const body=ctrl(d,'▶ Crear medidas','Valores reales del archivo de práctica');
+  const ms=PB[3].code.split('\n').filter(x=>x.trim());
+  const K=[['Total Ventas',ALL.v,v=>money(v,2)],['Unidades',ALL.u,v=>num(Math.round(v))],['Costo Total',ALL.c,v=>money(v,2)],['Margen %',ALL.m*100,v=>v.toFixed(1)+'%']];
+  body.innerHTML=`<div class="fx"><b>fx</b><span id="fx4"></span></div><div class="kgrid">${K.map((k,i)=>`<div class="kcard" id="k4${i}"><div class="kv">—</div><div class="kl">🧮 ${k[0]}</div></div>`).join('')}</div><div class="mlist2" id="ml4"></div>`;
+  function reset(){alive('d4');$('#fx4').innerHTML='';K.forEach((k,i)=>{const c=$('#k4'+i);c.classList.remove('on');$('.kv',c).textContent='—'});$('#ml4').innerHTML='';markStep(4,-1)}
+  async function run(){reset();const ok=alive('d4');markStep(4,0);await wait(700);if(!ok())return;
+    for(let i=0;i<ms.length;i++){markStep(4,i===0?1:3);await wait(400);const t=ms[i];for(let k=0;k<=t.length;k+=2){if(!ok())return;$('#fx4').innerHTML=hl(t.slice(0,k))+'<span class="caret"></span>';await wait(14)}$('#fx4').innerHTML=hl(t);markStep(4,2);await wait(450);if(!ok())return;
+      const c=$('#k4'+i);c.classList.add('on');countUp($('.kv',c),K[i][1],K[i][2]);$('#ml4').insertAdjacentHTML('beforeend',`<span>🧮 ${K[i][0]}</span>`);await wait(1100)}
+    markStep(4,4);await wait(900);markStep(4,5);burst($('#k40'),50);await wait(1400);markStep(4,-1)}
+  $('.run',d).onclick=run;$('.rst',d).onclick=reset;reset();return{reset,run,auto:true}})();
+
+// 5 · gráficos
+DEMO[5]=(()=>{const d=$('#demo5');const body=ctrl(d,'▶ Construir visuales','Arrastrar campos a los pozos');
+  body.innerHTML=`<div class="vbuild"><div class="vpane"><b>Visualizaciones</b><div class="vg2"><span id="v5b">📊</span><span id="v5l">📈</span><span id="v5c">🃏</span><span>🍩</span><span>🗺️</span><span>▦</span></div><div class="well"><em>Eje</em><span id="w5a" style="display:none"></span></div><div class="well"><em>Valores</em><span id="w5v" style="display:none"></span></div><div style="margin-top:6px;color:#777;font-size:11px">Campos: Categoría · Mes · Total Ventas · Unidades · Margen %</div></div>
+   <div class="vcanvas"><div class="cards3">${['Total Ventas','Unidades','Margen %'].map((k,i)=>`<div class="kcard" id="c5${i}"><div class="kv">—</div><div class="kl">${k}</div></div>`).join('')}</div>
+   <div class="vis" id="vb5"><div class="vt">Total Ventas por Categoría</div><div id="bars5"></div></div><div class="vis" id="vl5"><div class="vt">Total Ventas por Mes</div><svg class="lsvg" id="line5" height="100"></svg></div></div></div>`;
+  const well=(id,t)=>{const w=$(id);w.style.display='none';void w.offsetWidth;w.textContent=t;w.style.display='inline-block'};
+  const on=id=>{$$('.vg2 span',d).forEach(s=>s.classList.toggle('on',s.id===id))};
+  function reset(){alive('d5');['#w5a','#w5v'].forEach(x=>$(x).style.display='none');$$('.vcanvas .vis,.vcanvas .kcard',d).forEach(x=>x.classList.remove('on'));$('#bars5').innerHTML='';$('#line5').innerHTML='';on('');markStep(5,-1)}
+  async function run(){reset();const ok=alive('d5');markStep(5,0);await wait(600);if(!ok())return;
+    markStep(5,1);on('v5b');$('#vb5').classList.add('on');await wait(500);well('#w5a','Categoría');await wait(600);well('#w5v','Total Ventas');await wait(300);if(!ok())return;barsInto($('#bars5'),CAT,ALL.cat,{fmt:v=>'$'+Math.round(v/1000)+'k',pct:66});await wait(1500);if(!ok())return;
+    markStep(5,2);on('v5l');$('#vl5').classList.add('on');well('#w5a','Mes');await wait(600);well('#w5v','Total Ventas');await wait(300);drawLine($('#line5'),ALL.mon,420,100);await wait(1200);if(!ok())return;
+    markStep(5,3);await wait(1000);markStep(5,4);on('v5c');const V=[[ALL.v,v=>money(v)],[ALL.u,v=>num(Math.round(v))],[ALL.m*100,v=>v.toFixed(1)+'%']];
+    for(let i=0;i<3;i++){if(!ok())return;const c=$('#c5'+i);c.classList.add('on');countUp($('.kv',c),V[i][0],V[i][1]);await wait(350)}
+    markStep(5,5);on('');burst($('#vb5'),50);await wait(1500);markStep(5,-1)}
+  $('.run',d).onclick=run;$('.rst',d).onclick=reset;reset();return{reset,run,auto:true}})();
+
+// 6 · segmentación (interactivo)
+DEMO[6]=(()=>{const d=$('#demo6');const body=ctrl(d,'▶ Ver demostración','👆 También puedes hacer clic tú');
+  body.innerHTML=`<div class="dash"><div class="slc"><div class="st">🎛️ Región</div>${REG.map((r,i)=>`<button data-r="${i}"><i></i>${r}</button>`).join('')}<div class="hint2">Ctrl + clic: varias regiones</div></div>
+   <div class="dright"><div class="cards3"><div class="kcard"><div class="kv" id="k6a">—</div><div class="kl">Total Ventas</div></div><div class="kcard"><div class="kv" id="k6b">—</div><div class="kl">Unidades</div></div><div class="kcard"><div class="kv" id="k6c">—</div><div class="kl">Margen %</div></div></div>
+   <div class="vis"><div class="vt">Total Ventas por Categoría</div><span class="clickme">👆 clic en una barra</span><div id="bars6"></div></div><div class="vis"><div class="vt">Total Ventas por Mes</div><svg class="lsvg" id="line6" height="96"></svg></div></div></div>`;
+  let regs=[],cat=null,prevMon=ALL.mon.slice();
+  function upd(anim=true){const r=agg({regs,cat}),rb=agg({regs});
+    $$('.slc button',d).forEach(b=>b.classList.toggle('on',regs.includes(+b.dataset.r)));
+    $('#k6a').textContent=money(r.v);$('#k6b').textContent=num(r.u);$('#k6c').textContent=(r.m*100).toFixed(1)+'%';$$('.dright .kcard',d).forEach(k=>{k.classList.remove('pop');void k.offsetWidth;k.style.animation='pop .35s'});
+    const hb=barsInto($('#bars6'),CAT,rb.cat,{max:Math.max(...ALL.cat),fmt:v=>'$'+(v/1000).toFixed(1)+'k',pct:72,sel:cat});hb.forEach((h,i)=>h.onclick=()=>{cat=cat===i?null:i;upd()});
+    if(anim)tweenLine($('#line6'),prevMon,r.mon,420,96);else drawLine($('#line6'),r.mon,420,96);prevMon=r.mon.slice()}
+  $$('.slc button',d).forEach(b=>b.onclick=ev=>{const i=+b.dataset.r;if(ev.ctrlKey||ev.metaKey){regs=regs.includes(i)?regs.filter(x=>x!==i):[...regs,i]}else{regs=(regs.length===1&&regs[0]===i)?[]:[i]}upd()});
+  function reset(){alive('d6');regs=[];cat=null;prevMon=ALL.mon.slice();upd(false);markStep(6,-1)}
+  async function run(){reset();const ok=alive('d6');markStep(6,0);await wait(700);markStep(6,1);await wait(800);if(!ok())return;
+    markStep(6,2);regs=[0];upd();await wait(1800);if(!ok())return;markStep(6,3);regs=[0,1];upd();await wait(1800);if(!ok())return;
+    markStep(6,4);cat=0;upd();await wait(2000);if(!ok())return;cat=null;regs=[];upd();markStep(6,5);await wait(1500);markStep(6,-1)}
+  $('.run',d).onclick=run;$('.rst',d).onclick=reset;reset();return{reset,run,auto:true}})();
+
+// 7 · publicar
+DEMO[7]=(()=>{const d=$('#demo7');const body=ctrl(d,'▶ Publicar informe','Servicio Power BI');
+  body.innerHTML=`<div class="pubw"><div class="pubbar"><span>📊 <b>Ventas2026.pbix</b></span><span>Archivo</span><span>Inicio</span><span class="pb" id="pb7">🚀 Publicar</span></div>
+   <div class="pubdlg" id="dl7"><div class="h">Publicar en Power BI</div><div class="b" id="db7"></div></div>
+   <div class="shares">${['🔗 Copiar enlace','💬 Teams','📧 Correo','📄 Exportar PDF'].map(s=>`<span>${s}</span>`).join('')}</div></div>`;
+  function reset(){alive('d7');$('#dl7').classList.remove('on');$$('.shares span',d).forEach(s=>s.classList.remove('on'));markStep(7,-1)}
+  async function run(){reset();const ok=alive('d7');markStep(7,0);await wait(800);if(!ok())return;
+    markStep(7,1);$('#pb7').classList.add('press');await wait(300);$('#pb7').classList.remove('press');
+    markStep(7,2);$('#db7').innerHTML='<div>Seleccionar un destino:</div><div class="ws" id="ws1">👤 Mi área de trabajo</div><div class="ws">👥 Equipo Ventas</div>';$('#dl7').classList.add('on');await wait(1100);if(!ok())return;
+    markStep(7,3);$('#ws1').classList.add('sel');await wait(1000);if(!ok())return;
+    $('#db7').innerHTML='<div>Publicando en Power BI…</div><div class="prog"><i id="pg7"></i></div>';await wait(60);$('#pg7').style.width='100%';await wait(1800);if(!ok())return;
+    markStep(7,4);$('#db7').innerHTML='<div class="okline">✅ ¡Correcto!</div><div>Ventas2026.pbix se publicó en Mi área de trabajo.</div><div class="link">app.powerbi.com/groups/me/reports/…</div>';burst($('#dl7'),70);await wait(2200);if(!ok())return;
+    $('#dl7').classList.remove('on');markStep(7,5);for(const s of $$('.shares span',d)){s.classList.add('on');await wait(220)}await wait(1500);markStep(7,-1)}
+  $('.run',d).onclick=run;$('.rst',d).onclick=reset;reset();return{reset,run,auto:true}})();
+
+PB.forEach(e=>{H['ex'+e.id]={enter(){const s=slides[idx('ex'+e.id)];$$('.dtabs button',s)[0].click();DEMO[e.id].reset();if(DEMO[e.id].auto)later(()=>DEMO[e.id].run(),1300)},leave(){alive('d'+e.id)}}});
+
+/* ===== quiz ===== */
+(()=>{const cd=c=>`<code style="font-family:var(--mono);font-size:14px">${c}</code>`;
+ const Q=[{q:'¿Para qué sirve Power Query?',o:['Crear gráficos','Limpiar y transformar datos','Publicar informes','Escribir macros VBA'],a:1,e:'<b>Power Query</b> limpia y transforma; los pasos se repiten solos al actualizar.'},
+  {q:'¿Qué relación hay entre Productos y Ventas?',o:['Uno a uno (1:1)','Varios a varios (*:*)','Uno a varios (1:*)','No se relacionan'],a:2,e:'Un producto aparece en <b>muchas</b> ventas: relación <b>1:*</b>.'},
+  {q:'¿Cuál es una medida DAX válida?',o:[cd('=SUMA(B2:B10)'),cd('Total = SUM ( Ventas[Cantidad] )'),cd('SUM Ventas Cantidad'),cd('Total = Ventas.Cantidad +')],a:1,e:'Formato DAX: <b>Nombre = FUNCIÓN ( Tabla[Columna] )</b>.'},
+  {q:'Quieres ver cómo cambian las ventas mes a mes. ¿Qué visual usas?',o:['Gráfico circular','Tarjeta','Segmentación','Gráfico de líneas'],a:3,e:'Las <b>líneas</b> muestran la tendencia en el tiempo.'},
+  {q:'¿Qué pasa si usas «Publicar en la web»?',o:['Solo lo ve tu jefe','Cualquiera con el enlace puede verlo','Se exporta a PDF','Se borra el informe'],a:1,e:'El informe queda <b>público</b>: nunca lo uses con datos reales o sensibles.'}];
+ let qi=0,sc=0,res=[];const el=$('#quiz');
+ function dots(){return `<div class="qdots">${Q.map((_,i)=>`<b class="${res[i]===true?'ok':res[i]===false?'bad':i===qi?'cur':''}"></b>`).join('')}</div>`}
+ function render(){if(qi>=Q.length)return end();const x=Q[qi];
+  el.innerHTML=`<div class="qtop"><span class="muted" style="font:700 13px var(--mono)">PREGUNTA ${qi+1} / ${Q.length}</span>${dots()}<span style="font:800 16px var(--mono);color:var(--g)">⭐ ${sc}</span></div><div class="qq">${x.q}</div><div class="opts">${x.o.map((o,i)=>`<button class="opt" data-i="${i}"><span class="L">${'ABCD'[i]}</span>${o}</button>`).join('')}</div><div class="qexp" id="qexp"></div>`;
+  $$('.opt',el).forEach((b,i)=>{b.style.animation=`rise .45s ${i*.07}s both`;b.onclick=()=>pick(i)})}
+ function pick(i){const x=Q[qi],bs=$$('.opt',el);bs.forEach(b=>b.disabled=true);bs[x.a].style.animation='';bs[x.a].classList.add('right');const good=i===x.a;if(!good){bs[i].style.animation='';bs[i].classList.add('wrong')}else{sc++;burst(bs[i],40)}res[qi]=good;
+  $('.qdots',el).outerHTML=dots();$('#qexp').innerHTML=`<span>${good?'🎯 ¡Correcto! ':'💡 '}${x.e}</span><button class="btn" id="qn">${qi<Q.length-1?'Siguiente →':'Ver resultado'}</button>`;$('#qn').onclick=()=>{qi++;render()}}
+ function end(){const p=sc/Q.length,C=2*Math.PI*70;el.innerHTML=`<div class="qend"><div class="ring"><svg width="170" height="170"><circle cx="85" cy="85" r="70" stroke="#28334f" stroke-width="14" fill="none"/><circle id="rg" cx="85" cy="85" r="70" stroke="url(#qg)" stroke-width="14" fill="none" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C}" style="transition:stroke-dashoffset 1.4s cubic-bezier(.2,.8,.2,1)"/><defs><linearGradient id="qg"><stop offset="0" stop-color="#f2c811"/><stop offset="1" stop-color="#ff9f43"/></linearGradient></defs></svg><div class="sc">${sc}/${Q.length}</div></div><div style="font-size:28px;font-weight:850">${p===1?'¡Analista experto! 🏆':p>=.6?'¡Muy bien! Casi listo 💪':'¡Buen intento! Repasemos 📚'}</div><button class="btn" id="qr" style="margin-top:18px">↺ Reintentar</button></div>`;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{$('#rg').style.strokeDashoffset=C*(1-p)}));if(p>=.8)later(()=>confetti(innerWidth/2,innerHeight/2.2,200),500);$('#qr').onclick=start}
+ function start(){qi=0;sc=0;res=[];render()}
+ start();H.quiz={enter(){if(qi>=Q.length)start()}}})();
+
+/* ===== end ===== */
+(()=>{const K=[['⭐','Modelo estrella','Una tabla de hechos al centro y dimensiones alrededor'],['🧮','Medidas, no columnas','Calcula totales con medidas DAX'],['🏷️','Nombres claros','«Total Ventas», no «Suma de Col3»'],['🎯','Menos es más','6 a 8 visuales por página'],['🎛️','Segmentaciones','Deja que el usuario explore'],['🔒','Cuida los datos','Nunca «Publicar en la web» con datos reales']];
+ $('#keys').innerHTML=K.map(k=>`<div class="kc"><div class="kk" style="font-size:24px">${k[0]} <b style="font-size:16px">${k[1]}</b></div><p>${k[2]}</p></div>`).join('');
+ $('#party').onclick=()=>{confetti(innerWidth*.3,innerHeight*.6,120);setTimeout(()=>confetti(innerWidth*.7,innerHeight*.6,120),250);setTimeout(()=>confetti(innerWidth*.5,innerHeight*.4,160),500)};
+ $('#toStart').onclick=()=>go(0);
+ H.end={enter(){const kc=$$('.kc');let i=0;every(()=>{kc.forEach(k=>k.classList.remove('press'));kc[i%kc.length].classList.add('press');i++},900);later(()=>burst($('.robot'),100),900)}}})();
+
+/* ===== boot ===== */
+fit();addEventListener('resize',fit);for(let i=0;i<46;i++)toks.push(spawn(true));bgLoop();
+let startN=0;try{startN=Math.max(0,(parseInt(location.hash.slice(1))||1)-1)}catch(e){}
+go(startN);
+</script>
+</body>
+</html>
