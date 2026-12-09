@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Macros en Excel · Ejercicios interactivos</title>
+<style>
+
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#07110c;--panel:#0f1f17;--panel2:#132a1f;--line:#1f3d2e;--g:#21a366;--g2:#33c481;--gd:#107c41;--y:#ffd166;--r:#ff5d73;--b:#4cc9f0;--p:#b388ff;--t:#e9f7ef;--m:#8db8a2;
+--mono:"Cascadia Code","JetBrains Mono",Consolas,"Courier New",monospace;--sans:"Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif}
+html,body{height:100%;background:var(--bg);color:var(--t);font-family:var(--sans);overflow:hidden}
+#bg,#fx{position:fixed;inset:0;width:100%;height:100%}
+#bg{z-index:0}#fx{z-index:80;pointer-events:none}
+#stage{position:fixed;left:50%;top:50%;width:1280px;height:720px;transform-origin:center;z-index:1}
+#progress{position:fixed;top:0;left:0;right:0;height:4px;z-index:60;background:rgba(255,255,255,.05)}
+#progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--g),var(--y));transition:width .6s;box-shadow:0 0 12px var(--g2)}
+#nav{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);display:flex;gap:8px;align-items:center;z-index:60;background:rgba(10,24,17,.8);backdrop-filter:blur(8px);border:1px solid var(--line);padding:5px 10px;border-radius:999px}
+#nav button{background:none;border:0;color:var(--t);font-size:20px;width:32px;height:32px;border-radius:50%;cursor:pointer;line-height:1}
+#nav button:hover{background:var(--panel2)}
+#dots{display:flex;gap:6px}
+#dots b{width:8px;height:8px;border-radius:5px;background:#2c4c3c;cursor:pointer;transition:.3s}
+#dots b.on{background:var(--g2);width:22px}
+#count{font:12px var(--mono);color:var(--m);min-width:48px;text-align:center}
+
+/* ---------- slides ---------- */
+.slide{position:absolute;inset:0;padding:48px 72px 72px;opacity:0;visibility:hidden;transform:translateX(90px) scale(.97);transition:opacity .55s,transform .7s cubic-bezier(.2,.8,.2,1),visibility .7s;display:flex;flex-direction:column}
+.slide.past{transform:translateX(-90px) scale(.97)}
+.slide.active{opacity:1;visibility:visible;transform:none}
+.anim{opacity:0;transform:translateY(26px)}
+.active .anim{animation:rise .8s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:var(--d,0s)}
+@keyframes rise{to{opacity:1;transform:none}}
+@keyframes pop{0%{transform:scale(.4)}60%{transform:scale(1.15)}100%{transform:scale(1)}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+@keyframes shine{to{background-position:200% 0}}
+@keyframes blink{50%{opacity:0}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,93,115,.7)}100%{box-shadow:0 0 0 12px rgba(255,93,115,0)}}
+@keyframes gpulse{0%{box-shadow:0 0 0 0 rgba(51,196,129,.6)}100%{box-shadow:0 0 0 14px rgba(51,196,129,0)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes float{0%,100%{transform:translateY(0) rotate(var(--r))}50%{transform:translateY(-24px) rotate(calc(var(--r) * -1))}}
+
+.kicker{font:700 13px var(--mono);letter-spacing:.25em;color:var(--g2);text-transform:uppercase;display:flex;align-items:center;gap:10px}
+.kicker::before{content:"";width:28px;height:2px;background:var(--g2)}
+h1{font-size:100px;font-weight:900;line-height:1;letter-spacing:-.035em;margin:14px 0}
+h2{font-size:44px;font-weight:850;letter-spacing:-.02em;margin:6px 0 20px}
+h3{font-size:19px;margin:8px 0 6px}
+.grad{background:linear-gradient(90deg,var(--g2),var(--y),var(--b),var(--g2));background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 5s linear infinite}
+.lead{font-size:20px;line-height:1.55;color:#cfe8da}
+b,strong{color:#fff}
+.muted{color:var(--m)}
+kbd{display:inline-block;font:700 13px var(--mono);padding:3px 8px;border-radius:6px;background:var(--panel2);border:1px solid var(--line);border-bottom-width:3px;color:#fff}
+.btn{font:700 15px var(--sans);color:#06130c;background:linear-gradient(135deg,var(--g2),var(--g));border:0;border-radius:10px;padding:11px 18px;cursor:pointer;box-shadow:0 6px 20px rgba(33,163,102,.35);transition:transform .15s,box-shadow .2s,opacity .2s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 10px 26px rgba(33,163,102,.5)}
+.btn:active{transform:scale(.96)}
+.btn.ghost{background:transparent;color:var(--t);border:1px solid var(--line);box-shadow:none}
+.btn.ghost:hover{border-color:var(--g2)}
+.btn.red{background:linear-gradient(135deg,#ff7a8c,var(--r));color:#fff}
+.btn:disabled{opacity:.35;pointer-events:none}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:34px;align-items:start;flex:1;min-height:0}
+.panel{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:16px;padding:18px}
+.pill{display:inline-block;padding:7px 14px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);font-size:15px;margin:0 8px 8px 0}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+
+/* windows & code */
+.win{background:#0a1712;border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.4);position:relative}
+.win-bar{display:flex;align-items:center;gap:7px;padding:9px 14px;background:#10241a;border-bottom:1px solid var(--line);font:12px var(--mono);color:var(--m)}
+.win-bar i{width:11px;height:11px;border-radius:50%;background:#ff5f57;display:inline-block}
+.win-bar i:nth-child(2){background:#febc2e}.win-bar i:nth-child(3){background:#28c840}
+.win-bar span{margin-left:8px}
+.code{font:14.5px/1.7 var(--mono);padding:12px 0;color:#dfeee6;text-align:left}
+.code .ln{padding:0 16px 0 50px;position:relative;white-space:pre;transition:background .25s,box-shadow .25s;min-height:1.7em}
+.code .ln::before{content:attr(data-n);position:absolute;left:0;width:36px;text-align:right;color:#3e6652}
+.code .ln.on{background:rgba(255,209,102,.14);box-shadow:inset 3px 0 var(--y)}
+.code.sm{font-size:12.5px;line-height:1.65}
+.code.sm .ln{padding-left:38px}.code.sm .ln::before{width:26px}
+.k{color:#5ab0ff}.s{color:#ffb86b}.c{color:#6c9a7f;font-style:italic}.n{color:#c3e88d}.f{color:#7fe3c0}
+.caret{display:inline-block;width:8px;height:1.1em;background:var(--g2);vertical-align:-2px;animation:blink .8s steps(1) infinite;margin-left:1px}
+
+/* sheet */
+.sheet{display:grid;background:#c9d6cf;gap:1px;border:1px solid #c9d6cf;border-radius:8px;overflow:hidden;font-size:14px;box-shadow:0 16px 40px rgba(0,0,0,.35)}
+.sheet .h{background:#e6ece8;color:#5b6f64;text-align:center;font:600 12px var(--mono);padding:5px 2px}
+.sheet .c{background:#fff;color:#1b2a22;padding:0 8px;height:30px;line-height:30px;transition:background .35s,color .35s,outline .2s;white-space:nowrap;overflow:hidden;font-size:14px}
+.sheet .c.sel{outline:2px solid var(--gd);outline-offset:-2px;background:#e6f5ec}
+.sheet .c.pop{animation:pop .4s}
+
+/* excel modal */
+.xmodal{position:absolute;left:50%;top:50%;width:330px;background:#fff;color:#222;border-radius:8px;box-shadow:0 20px 60px rgba(0,0,0,.55);transform:translate(-50%,-50%) scale(.8);opacity:0;pointer-events:none;transition:.35s cubic-bezier(.2,.9,.3,1.3);z-index:30;overflow:hidden;text-align:left}
+.xmodal.open{opacity:1;transform:translate(-50%,-50%) scale(1);pointer-events:auto}
+.xm-h{background:var(--gd);color:#fff;padding:8px 12px;font-size:13px;font-weight:600}
+.xm-b{padding:16px;font-size:14px}
+.xm-b input{width:100%;padding:8px;border:1px solid #999;border-radius:4px;font-size:15px;margin-top:8px;outline-color:var(--gd)}
+.xm-f{display:flex;justify-content:flex-end;gap:8px;padding:0 16px 14px}
+.xbtn{padding:6px 18px;border:1px solid var(--gd);background:var(--gd);color:#fff;border-radius:4px;cursor:pointer;font-size:13px}
+.xm-row{display:flex;justify-content:space-between;align-items:center;padding:5px 0;font-size:13px}
+.xm-row span:last-child{font-family:var(--mono);background:#f2f2f2;padding:2px 8px;border-radius:3px}
+
+/* ---------- 1 title ---------- */
+#floaters{position:absolute;inset:0;pointer-events:none}
+.fcell{position:absolute;padding:8px 12px;border:1px solid rgba(51,196,129,.35);background:rgba(16,124,65,.14);border-radius:6px;font:600 14px var(--mono);color:rgba(190,240,215,.55);animation:float 8s ease-in-out infinite;white-space:nowrap}
+.title-wrap{margin:auto;text-align:center;position:relative;z-index:2}
+.title-wrap .kicker{justify-content:center}
+.hint{margin-top:22px;color:var(--m);font-size:14px}
+
+/* ---------- 2 race ---------- */
+.race{display:flex;flex-direction:column;gap:16px}
+.lane{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 14px;display:grid;grid-template-columns:104px 1fr 66px;align-items:center;gap:12px;transition:.3s;position:relative}
+.lane.win{border-color:var(--y);box-shadow:0 0 0 3px rgba(255,209,102,.18),0 0 30px rgba(255,209,102,.2)}
+.lane.win::after{content:"🏆";position:absolute;right:-12px;top:-22px;font-size:34px;animation:pop .6s}
+.who{font-weight:700;font-size:16px}
+.cells{display:grid;grid-template-columns:repeat(10,1fr);gap:3px}
+.cells span{height:38px;background:#f4f8f6;border-radius:3px;color:#1b2a22;font:700 12px var(--mono);display:grid;place-items:center;transition:background .2s}
+.cells span.typing{outline:2px solid var(--g);outline-offset:-2px;background:#fff}
+.cells span.fill{background:#c9f2dc;animation:pop .35s}
+.cells span.err{background:#ffd2d9;color:#c0142f;animation:shake .4s}
+.time{font:700 18px var(--mono);color:var(--y);text-align:right}
+.analogy{margin-top:18px;padding:16px 18px;border-left:4px solid var(--y);background:rgba(255,209,102,.07);border-radius:0 12px 12px 0;font-size:17px;line-height:1.5}
+
+/* ---------- 3 flip cards ---------- */
+.flipgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;flex:1}
+.flip{perspective:900px;height:200px;cursor:pointer}
+.fi{position:relative;width:100%;height:100%;transition:transform .7s cubic-bezier(.3,1.4,.5,1);transform-style:preserve-3d}
+.flip:hover .fi,.flip.flipped .fi{transform:rotateY(180deg)}
+.ff,.fb{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:18px;padding:20px;border:1px solid var(--line);display:flex;flex-direction:column;justify-content:center}
+.ff{background:linear-gradient(160deg,var(--panel2),var(--panel))}
+.ff p{color:var(--m);font-size:15px;line-height:1.4}
+.ff .ic{font-size:44px;animation:bob 2.6s ease-in-out infinite;display:inline-block;width:max-content}
+.fb{background:linear-gradient(160deg,#0f3a26,#0a1f15);transform:rotateY(180deg);border-color:var(--g)}
+.fb code{font:13px/1.5 var(--mono);background:#06130c;padding:10px;border-radius:8px;display:block;margin-bottom:10px;white-space:pre-wrap;word-break:break-word}
+.fb p{font-size:14.5px;color:#cfe8da;line-height:1.4}
+
+/* ---------- 4 developer tab mock ---------- */
+.xl{position:relative;width:720px;height:440px;background:#f3f3f3;border-radius:12px;overflow:hidden;color:#222;box-shadow:0 24px 60px rgba(0,0,0,.5);font-size:13px}
+.xl-title{background:var(--gd);color:#fff;padding:8px 12px;font-size:13px;display:flex;align-items:center;gap:10px}
+.xl-title .d{display:flex;gap:5px}.xl-title .d i{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.35)}
+.xl-tabs{display:flex;gap:2px;background:var(--gd);padding:0 8px}
+.xl-tabs span{color:#e8fff2;padding:7px 11px;font-size:12.5px;border-radius:6px 6px 0 0;white-space:nowrap}
+.xl-tabs span.file{background:#0b5e31}
+.xl-tabs span.act{background:#fff;color:var(--gd);font-weight:700}
+.xl-tabs .devtab{display:none}
+.xl-tabs .devtab.show{display:inline-block;animation:pop .6s}
+.xl-ribbon{height:84px;background:#fff;border-bottom:1px solid #ddd;display:flex;gap:10px;padding:10px;align-items:stretch}
+.xl-ribbon .rb{width:96px;border-radius:6px;background:#eef2ef;display:flex;align-items:flex-end;justify-content:center;font-size:10.5px;color:#7a8a80;padding-bottom:4px}
+.xl-ribbon .dv{display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;gap:4px;width:84px;color:#234;border-radius:6px;animation:pop .5s both}
+.xl-ribbon .dv em{font-style:normal;font-size:26px}
+.xl-ribbon .dv:hover{background:#eaf6ef}
+.xl-grid{position:absolute;left:0;right:0;top:146px;bottom:0;background:#fff;background-image:linear-gradient(#e2e2e2 1px,transparent 1px),linear-gradient(90deg,#e2e2e2 1px,transparent 1px);background-size:80px 24px}
+.xl-menu{position:absolute;left:0;top:0;bottom:0;width:190px;background:var(--gd);color:#fff;padding:14px 0;transform:translateX(-100%);transition:transform .45s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column;z-index:5}
+.xl-menu.open{transform:none}
+.xl-menu div{padding:8px 22px;font-size:13px}
+.xl-menu .sp{margin-top:auto}
+.xl-menu .hi{background:rgba(255,255,255,.18)}
+.xl-dialog{position:absolute;left:50%;top:52%;width:580px;height:340px;background:#fff;border:1px solid #bbb;box-shadow:0 20px 60px rgba(0,0,0,.35);transform:translate(-50%,-50%) scale(.85);opacity:0;transition:.35s;display:grid;grid-template-columns:200px 1fr;grid-template-rows:34px 1fr 46px;z-index:6;pointer-events:none}
+.xl-dialog.open{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.dlg-h{grid-column:1/3;background:#f0f0f0;padding:8px 12px;font-weight:600;border-bottom:1px solid #ddd}
+.dlg-l{border-right:1px solid #e3e3e3;padding:6px 0}
+.dlg-l div{padding:4px 12px;font-size:12.5px;border-left:3px solid transparent}
+.dlg-l .sel{background:#d7efe1;border-left-color:var(--gd);font-weight:600}
+.dlg-r{padding:10px 16px;font-size:12.5px}
+.dlg-r .t{font-weight:700;margin-bottom:6px}
+.dlg-r label{display:flex;align-items:center;padding:3px 4px;border-radius:4px;transition:.3s}
+.dlg-r label.hl{background:#fff2c4}
+.cb{width:14px;height:14px;border:1px solid #666;display:inline-grid;place-items:center;font-size:10px;margin-right:7px;border-radius:2px;color:transparent;transition:.2s}
+.cb.on{background:var(--gd);color:#fff;border-color:var(--gd)}
+.dlg-f{grid-column:1/3;display:flex;justify-content:flex-end;gap:8px;padding:8px 12px;border-top:1px solid #e3e3e3}
+.dlg-f span{padding:5px 16px;border:1px solid #999;border-radius:4px;font-size:12.5px}
+.dlg-f .ok{background:var(--gd);color:#fff;border-color:var(--gd)}
+.cursor{position:absolute;left:0;top:0;width:24px;z-index:20;transition:transform .8s cubic-bezier(.5,0,.2,1);pointer-events:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.5))}
+.ripple{position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;border:3px solid var(--y);animation:rip .6s forwards;pointer-events:none;z-index:19}
+@keyframes rip{from{transform:scale(.2);opacity:1}to{transform:scale(1.8);opacity:0}}
+.steps{list-style:none;counter-reset:s}
+.steps li{counter-increment:s;padding:13px 14px 13px 56px;position:relative;border-radius:12px;margin-bottom:10px;border:1px solid var(--line);background:var(--panel);color:var(--m);transition:.35s;font-size:17px}
+.steps li::before{content:counter(s);position:absolute;left:14px;top:50%;transform:translateY(-50%);width:28px;height:28px;border-radius:50%;background:#1b3a2b;display:grid;place-items:center;font:700 13px var(--mono);color:var(--g2)}
+.steps li.on{background:var(--panel2);border-color:var(--g2);color:#fff;transform:translateX(8px);box-shadow:0 0 0 3px rgba(51,196,129,.15)}
+.steps li.done{color:#cfe8da}
+.steps li.done::before{content:"✓";background:var(--g);color:#06130c}
+
+/* ---------- 5 recorder ---------- */
+.rec-tools{display:flex;gap:8px;align-items:center;margin-bottom:12px}
+.recchip{font:700 13px var(--mono);color:var(--r);display:flex;align-items:center;gap:7px;opacity:.25;margin-left:auto;transition:.3s}
+.recchip.on{opacity:1}
+.recchip i{width:11px;height:11px;border-radius:50%;background:var(--r)}
+.recchip.on i{animation:pulse 1s infinite}
+.fmt{width:38px;height:38px;border-radius:8px;background:var(--panel2);border:1px solid var(--line);color:#fff;display:grid;place-items:center;font-weight:800;transition:.2s;font-size:15px}
+.fmt.hit{background:var(--y);color:#111;transform:scale(1.2);box-shadow:0 0 20px rgba(255,209,102,.6)}
+.sheettab{display:inline-block;margin-top:8px;font:12px var(--mono);background:#fff;color:var(--gd);padding:4px 14px;border-radius:0 0 6px 6px;font-weight:700}
+
+/* ---------- 6 VBE ---------- */
+.vbe-body{display:grid;grid-template-columns:200px 1fr;height:330px;position:relative}
+.tree{border-right:1px solid var(--line);padding:10px 8px;font-size:12.5px;color:#bcd8c8;background:#0c1c15}
+.tree div{padding:4px 6px;border-radius:4px;white-space:nowrap}
+.tree .t1{padding-left:18px}.tree .t2{padding-left:32px}
+.tree .sel{background:rgba(51,196,129,.18);color:#fff}
+.tipcode .ln{cursor:help}
+.tipcode .ln:hover,.tipcode .ln.focus{background:rgba(76,201,240,.12);box-shadow:inset 3px 0 var(--b)}
+.tipcard{min-height:170px;position:relative;overflow:hidden}
+.tipcard .num{font:700 12px var(--mono);color:var(--b);letter-spacing:.15em}
+.tipcard .txt{font-size:19px;line-height:1.5;margin-top:10px;transition:opacity .25s,transform .25s}
+.tipcard .txt.swap{opacity:0;transform:translateY(10px)}
+.bigkeys{display:flex;gap:8px;align-items:center;margin:18px 0}
+.bigkeys kbd{font-size:20px;padding:8px 14px}
+
+/* ---------- 7 variables ---------- */
+.chips{display:flex;gap:14px;justify-content:center;min-height:64px;margin-bottom:26px;flex-wrap:wrap}
+.chip{font:700 19px var(--mono);padding:12px 20px;border-radius:12px;background:#fff;color:#123;cursor:grab;user-select:none;touch-action:none;position:relative;z-index:5;box-shadow:0 8px 20px rgba(0,0,0,.35);transition:transform .35s cubic-bezier(.3,1.5,.5,1),box-shadow .2s;animation:gpulse 2s infinite}
+.chip.drag{transition:none;z-index:40;cursor:grabbing;pointer-events:none;box-shadow:0 18px 40px rgba(0,0,0,.5);animation:none}
+.chip.placed{cursor:default;animation:pop .45s;font-size:15px;padding:7px 12px}
+.boxes{display:grid;grid-template-columns:repeat(5,1fr);gap:16px}
+.box{border:2px dashed color-mix(in srgb,var(--c) 55%,transparent);border-radius:16px;padding:14px 10px 12px;text-align:center;position:relative;transition:.3s;background:color-mix(in srgb,var(--c) 6%,transparent);min-height:210px;display:flex;flex-direction:column}
+.box .lid{height:12px;margin:0 18px 10px;border-radius:6px;background:var(--c);transform-origin:left center;transition:transform .4s cubic-bezier(.3,1.6,.5,1)}
+.box.hover{transform:translateY(-6px) scale(1.03);border-style:solid;box-shadow:0 0 30px color-mix(in srgb,var(--c) 40%,transparent)}
+.box.hover .lid,.box.ok .lid{transform:rotate(-28deg) translateY(-6px)}
+.box.ok{border-style:solid;border-color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent)}
+.box.no{animation:shake .45s;border-color:var(--r)}
+.box .slot{flex:1;display:grid;place-items:center;min-height:70px}
+.box code{font:700 13.5px var(--mono);display:block}
+.box code .t{color:var(--c)}
+.box small{display:block;color:var(--m);margin-top:4px;font-size:13px}
+.box .tico{font-size:28px}
+.varbar{display:flex;justify-content:space-between;align-items:center;margin-top:18px}
+#vscore{font:800 22px var(--mono);color:var(--y)}
+
+/* ---------- 8 loop ---------- */
+.watch{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.watch .panel{padding:12px 14px}
+.watch .lbl{font:600 11px var(--mono);color:var(--m);letter-spacing:.12em;text-transform:uppercase}
+.watch .val{font:800 30px var(--mono);color:var(--y);display:inline-block}
+.watch .val.bump{animation:pop .35s}
+.bar{height:8px;border-radius:5px;background:#1b3a2b;overflow:hidden;margin-top:10px}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--g),var(--y));transition:width .3s}
+.ctrls{display:flex;gap:8px;align-items:center;margin-top:14px;flex-wrap:wrap}
+.spd{display:flex;align-items:center;gap:8px;color:var(--m);font-size:13px;margin-left:auto}
+.msg{margin-top:12px;padding:10px 14px;border-radius:10px;background:rgba(76,201,240,.08);border:1px solid rgba(76,201,240,.25);color:#cdeefa;font-size:15px;min-height:44px;display:flex;align-items:center}
+input[type=range]{-webkit-appearance:none;appearance:none;height:8px;border-radius:6px;background:#1f3d2e;outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:#fff;border:4px solid var(--gd);cursor:grab}
+input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:#fff;border:4px solid var(--gd);cursor:grab}
+input.big{width:100%;height:14px;background:linear-gradient(90deg,var(--r) 0 40%,var(--g) 40% 75%,var(--y) 75%)}
+input.big::-webkit-slider-thumb{width:32px;height:32px;box-shadow:0 0 0 8px rgba(255,255,255,.12)}
+input.big::-moz-range-thumb{width:24px;height:24px}
+
+/* ---------- 9 if ---------- */
+.money{font:900 62px var(--mono);letter-spacing:-.02em;color:#fff;margin:4px 0 14px}
+.marks{display:flex;justify-content:space-between;font:12px var(--mono);color:var(--m);margin-top:8px;position:relative;height:18px}
+.marks span{position:absolute;transform:translateX(-50%)}
+.res{--c:var(--g);margin-top:24px;border-radius:18px;padding:20px 22px;display:flex;align-items:center;gap:18px;transition:.4s;border:2px solid var(--c);background:color-mix(in srgb,var(--c) 13%,transparent);box-shadow:0 0 40px color-mix(in srgb,var(--c) 20%,transparent)}
+.res .em{font-size:58px;animation:bob 2s ease-in-out infinite}
+.res .tt{font-size:28px;font-weight:850}
+.res .sub{color:#cfe8da;font-size:15px;margin-top:4px;font-family:var(--mono)}
+.res.flash{animation:pop .45s}
+
+/* ---------- 10 object model ---------- */
+.om .lvl{border:2px dashed #2a4d3c;border-radius:18px;padding:40px 22px 20px;position:relative;transition:.35s;cursor:pointer;background:rgba(255,255,255,.015)}
+.om .lvl>.tag{position:absolute;top:11px;left:16px;font:700 14px var(--mono);color:var(--m);transition:.3s}
+.om .lvl.on{border-style:solid;border-color:var(--c);background:color-mix(in srgb,var(--c) 9%,transparent);box-shadow:0 0 34px color-mix(in srgb,var(--c) 25%,transparent)}
+.om .lvl.on>.tag{color:var(--c)}
+.om .l1{--c:var(--b)}.om .l2{--c:var(--p)}.om .l3{--c:var(--y)}.om .l4{--c:var(--g2)}
+.b2{display:flex;align-items:center;width:220px;height:44px;background:#fff;border-radius:6px;color:#123;overflow:hidden;font:700 18px var(--mono)}
+.b2 .addr{background:#e6ece8;color:#5b6f64;height:100%;display:grid;place-items:center;width:52px;font-size:13px}
+.b2 #omVal{padding-left:12px;display:inline-block}
+.omcode{margin-top:18px;font:16px var(--mono);padding:14px 18px;background:#0a1712;border:1px solid var(--line);border-radius:12px;white-space:nowrap}
+.omcode .seg{padding:2px 4px;border-radius:5px;transition:.3s;color:#dfeee6}
+.omcode .seg.on{background:color-mix(in srgb,var(--c) 25%,transparent);color:#fff;box-shadow:0 0 0 1px var(--c)}
+.omdesc .ic{font-size:44px}
+.omdesc h3{font-size:26px;margin:6px 0 8px}
+.omdesc p{font-size:17px;line-height:1.5;color:#cfe8da}
+
+/* ---------- 11 report ---------- */
+.formbtn{display:inline-flex;align-items:center;gap:8px;background:linear-gradient(#fdfdfd,#e1e1e1);color:#222;border:1px solid #8a8a8a;border-radius:4px;padding:9px 18px;font:600 15px var(--sans);cursor:pointer;box-shadow:0 2px 0 #9a9a9a;animation:gpulse 1.8s infinite}
+.formbtn:active{transform:translateY(2px);box-shadow:none}
+.formbtn:disabled{opacity:.5;animation:none;cursor:default}
+.rep{margin-top:14px;background:#fff;color:#1b2a22;border-radius:10px;overflow:hidden;box-shadow:0 16px 40px rgba(0,0,0,.35);position:relative}
+.rep-h,.rr,.rep-total{display:grid;grid-template-columns:130px 110px 1fr;align-items:center;padding:0 12px;height:40px;font-size:15px}
+.rep-h{background:var(--gd);color:#fff;font-weight:700}
+.rep-body{position:relative;height:240px}
+.rr{position:absolute;left:0;right:0;transition:top .8s cubic-bezier(.6,-0.2,.3,1.3),background .4s;border-bottom:1px solid #eef2ef}
+.rr span:nth-child(2){font-family:var(--mono);font-weight:600}
+.rr i{display:block;height:16px;border-radius:4px;background:linear-gradient(90deg,var(--g2),var(--gd));transition:width .8s}
+.rr.top{background:#fff6cc}
+.rr.top span:first-child::after{content:" 🏆"}
+.rep-total{background:#eef7f1;font-weight:800;border-top:2px solid var(--gd);transform:scaleY(0);transform-origin:top;transition:transform .5s;height:42px}
+.rep-total.show{transform:none}
+.toast{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.6);opacity:0;transition:.35s cubic-bezier(.2,.9,.3,1.4);background:#fff;color:#222;border-radius:10px;box-shadow:0 20px 60px rgba(0,0,0,.5);padding:18px 26px;font-size:18px;font-weight:700;z-index:20;pointer-events:none}
+.toast.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+
+/* ---------- 12 security ---------- */
+.sec{display:grid;grid-template-columns:290px 1fr 330px;gap:26px;flex:1;min-height:0}
+.ext{display:flex;gap:12px;align-items:center;padding:11px 14px;border-radius:12px;background:var(--panel);border:1px solid var(--line);margin-bottom:10px;transition:.3s}
+.ext:hover{transform:translateX(6px);border-color:var(--g2)}
+.ext .e{font:800 16px var(--mono);width:62px;text-align:center;padding:6px 0;border-radius:8px;background:#1b3a2b;color:var(--g2)}
+.ext .e.no{background:#3a1b22;color:var(--r)}
+.ext p{font-size:13.5px;color:var(--m);line-height:1.35}
+.ext b{font-size:15px}
+.shield{width:150px;height:170px;margin:0 auto 14px;position:relative}
+.shield svg{width:100%;height:100%;overflow:visible}
+.orbit{position:absolute;inset:-18px;border:2px dashed rgba(51,196,129,.35);border-radius:50%;animation:spin 14s linear infinite}
+.orbit::after{content:"";position:absolute;top:-6px;left:50%;width:12px;height:12px;border-radius:50%;background:var(--y);box-shadow:0 0 14px var(--y)}
+.secbar{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:6px;font-size:12.5px;color:#222;margin-bottom:10px;line-height:1.35}
+.secbar.yl{background:#fff4ce;border:1px solid #e8d48a}
+.secbar.rd{background:#fde7e9;border:1px solid #f1a9b2}
+.secbar .x{margin-left:auto;white-space:nowrap;padding:4px 10px;border:1px solid #888;border-radius:4px;background:#fff;font-size:12px}
+.secbar .x.pul{animation:gpulse 1.6s infinite;border-color:var(--gd)}
+.file{padding:12px 14px;border-radius:12px;background:var(--panel);border:1px solid var(--line);margin-bottom:10px;cursor:pointer;transition:.3s}
+.file:hover{border-color:var(--b);transform:translateY(-2px)}
+.file .nm{font:700 14px var(--mono);color:#fff}
+.file .fr{font-size:13px;color:var(--m);margin-top:3px}
+.file .vd{max-height:0;overflow:hidden;transition:max-height .5s,margin .3s;font-size:14px;line-height:1.4}
+.file.open .vd{max-height:120px;margin-top:8px}
+.file.ok.open{border-color:var(--g2);background:rgba(51,196,129,.1)}
+.file.bad.open{border-color:var(--r);background:rgba(255,93,115,.1);animation:shake .45s}
+.file.info.open{border-color:var(--b);background:rgba(76,201,240,.1)}
+
+/* ---------- 13 AI ---------- */
+.chat{display:flex;flex-direction:column;height:470px}
+.msgs{flex:1;padding:14px;display:flex;flex-direction:column;gap:12px;overflow:hidden}
+.bub{max-width:88%;padding:11px 14px;border-radius:14px;font-size:15px;line-height:1.45;animation:rise .4s both}
+.bub.u{align-self:flex-end;background:var(--gd);color:#fff;border-bottom-right-radius:4px}
+.bub.a{align-self:flex-start;background:var(--panel2);border:1px solid var(--line);border-bottom-left-radius:4px;width:88%}
+.bub.a .code{background:#06130c;border-radius:8px;margin:8px 0;padding:8px 0}
+.dots3 span{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--m);margin:0 2px;animation:bob 1s infinite}
+.dots3 span:nth-child(2){animation-delay:.15s}.dots3 span:nth-child(3){animation-delay:.3s}
+.cin{display:flex;gap:10px;padding:10px;border-top:1px solid var(--line);align-items:center}
+.cin .inp{flex:1;background:#06130c;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14.5px;min-height:42px;color:#dfeee6}
+.cin .send{width:42px;height:42px;border-radius:10px;background:var(--g);display:grid;place-items:center;font-size:18px;color:#06130c;transition:.2s}
+.cin .send.go{transform:scale(1.25) rotate(-20deg);background:var(--y)}
+.pchips{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.pchip{font-size:13px;padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--t);cursor:pointer;transition:.2s}
+.pchip:hover,.pchip.on{border-color:var(--g2);background:var(--panel2)}
+.chk{list-style:none}
+.chk li{display:flex;gap:12px;align-items:flex-start;padding:10px 0;font-size:16px;color:var(--m);transition:.3s;border-bottom:1px dashed var(--line)}
+.chk li i{flex:none;width:24px;height:24px;border-radius:7px;border:2px solid var(--line);display:grid;place-items:center;font-style:normal;font-size:14px;color:transparent;transition:.3s}
+.chk li.on{color:#fff}
+.chk li.on i{background:var(--g);border-color:var(--g);color:#06130c;animation:pop .4s}
+
+/* ---------- 14 quiz ---------- */
+.quiz{width:820px;margin:0 auto;position:relative}
+.qtop{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.qdots{display:flex;gap:6px}
+.qdots b{width:34px;height:6px;border-radius:4px;background:#1f3d2e;transition:.3s}
+.qdots b.ok{background:var(--g2)}.qdots b.bad{background:var(--r)}.qdots b.cur{background:var(--y)}
+.qq{font-size:26px;font-weight:800;line-height:1.3;margin-bottom:18px;min-height:68px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.opt{text-align:left;font:600 17px var(--sans);color:var(--t);padding:16px 18px;border-radius:14px;background:var(--panel);border:1px solid var(--line);cursor:pointer;transition:.25s;display:flex;gap:12px;align-items:center}
+.opt:hover{border-color:var(--g2);transform:translateY(-2px)}
+.opt .L{flex:none;width:30px;height:30px;border-radius:8px;background:#1b3a2b;display:grid;place-items:center;font:800 14px var(--mono);color:var(--g2)}
+.opt.right{background:rgba(51,196,129,.18);border-color:var(--g2);animation:pop .4s}
+.opt.wrong{background:rgba(255,93,115,.15);border-color:var(--r);animation:shake .4s}
+.opt:disabled{cursor:default}
+.qexp{margin-top:16px;min-height:52px;font-size:16px;color:#cfe8da;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.qend{text-align:center;padding:20px 0}
+.ring{width:170px;height:170px;margin:0 auto 14px;position:relative}
+.ring svg{transform:rotate(-90deg)}
+.ring .sc{position:absolute;inset:0;display:grid;place-items:center;font:900 44px var(--mono)}
+
+/* ---------- 15 end ---------- */
+.keys{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.kc{padding:14px;border-radius:14px;background:var(--panel);border:1px solid var(--line);transition:.3s}
+.kc .kk{display:flex;gap:6px;align-items:center;margin-bottom:8px}
+.kc kbd{font-size:16px;padding:6px 11px;transition:.15s}
+.kc.press{border-color:var(--y);box-shadow:0 0 24px rgba(255,209,102,.2)}
+.kc.press kbd{transform:translateY(3px);border-bottom-width:1px;background:var(--y);color:#111}
+.kc p{font-size:15px;color:#cfe8da}
+.robot{font-size:110px;display:inline-block;animation:bob 2.2s ease-in-out infinite}
+
+/* ===== new ===== */
+.cols>*{min-width:0}
+.btn,.formbtn{white-space:nowrap}
+.title-sheet{width:600px;margin:26px auto 0;position:relative}
+.badge1{position:absolute;right:-30px;top:-22px;background:var(--y);color:#111;font-weight:900;padding:8px 14px;border-radius:999px;transform:rotate(8deg) scale(0);transition:transform .45s cubic-bezier(.3,1.6,.5,1);box-shadow:0 8px 20px rgba(0,0,0,.4);z-index:3}
+.badge1.on{transform:rotate(8deg) scale(1)}
+.filecard{display:inline-flex;align-items:center;gap:10px;margin-top:18px;padding:9px 16px;border-radius:12px;background:rgba(33,163,102,.12);border:1px solid var(--g);font-size:15px}
+/* howto */
+.track{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;position:relative;margin-bottom:22px}
+.track::before{content:"";position:absolute;left:8%;right:8%;top:34px;height:4px;background:#1f3d2e;border-radius:3px}
+.track .fillline{position:absolute;left:8%;top:34px;height:4px;background:linear-gradient(90deg,var(--g),var(--y));border-radius:3px;transition:width .6s;width:0;box-shadow:0 0 10px var(--g2)}
+.tk{position:relative;text-align:center;cursor:pointer;padding:0 4px}
+.tk .ci{width:68px;height:68px;margin:0 auto 10px;border-radius:50%;background:var(--panel);border:2px solid var(--line);display:grid;place-items:center;font-size:30px;transition:.35s;position:relative;z-index:1}
+.tk.on .ci{border-color:var(--y);background:var(--panel2);transform:scale(1.15);box-shadow:0 0 0 6px rgba(255,209,102,.15)}
+.tk.done .ci{border-color:var(--g2);background:#123526}
+.tk b{display:block;font-size:15px}
+.tk small{color:var(--m);font-size:13px}
+.howview{position:relative;height:290px}
+.hp{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:40px;opacity:0;transform:translateY(20px) scale(.97);transition:.5s;pointer-events:none}
+.hp.on{opacity:1;transform:none;pointer-events:auto}
+.hp .cap{max-width:330px;font-size:19px;line-height:1.5;color:#cfe8da}
+.hp .cap b{font-size:24px;display:block;margin-bottom:6px;color:#fff}
+.keysbig{display:flex;gap:12px;align-items:center;font-size:30px;color:var(--m)}
+.keysbig kbd{font-size:36px;padding:16px 26px;border-bottom-width:6px;animation:press 1.4s infinite}
+.keysbig kbd:last-child{animation-delay:.15s}
+@keyframes press{0%,60%,100%{transform:none;border-bottom-width:6px}30%{transform:translateY(5px);border-bottom-width:1px;background:var(--y);color:#111}}
+.mvbe{width:460px;background:#fff;color:#222;border-radius:10px;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.5);font-size:13px;position:relative}
+.mvbe .mb{display:flex;gap:14px;padding:6px 12px;background:#f0f0f0;border-bottom:1px solid #ddd}
+.mvbe .mb span.hot{background:#cde8d8;border-radius:3px;padding:0 4px}
+.mvbe .dd{position:absolute;left:150px;top:30px;background:#fff;border:1px solid #bbb;box-shadow:0 8px 20px rgba(0,0,0,.25);width:170px;z-index:2}
+.mvbe .dd div{padding:6px 12px}
+.mvbe .dd .hot{background:var(--gd);color:#fff;animation:blinkbg 1s infinite}
+@keyframes blinkbg{50%{background:#33c481}}
+.mvbe .bd{display:grid;grid-template-columns:150px 1fr;height:190px}
+.mvbe .tr{border-right:1px solid #ddd;padding:8px;font-size:12px;background:#fafafa}
+.mvbe .tr div{padding:2px 4px}
+.mvbe .tr .new{background:#d7efe1;font-weight:700;animation:pop .6s}
+.mvbe .ca{padding:8px 10px;font:12px/1.6 var(--mono);color:#123;overflow:hidden}
+.mvbe .ca .k{color:#0050c8}.mvbe .ca .s{color:#a3401a}.mvbe .ca .c{color:#008000}.mvbe .ca .n{color:#09885a}.mvbe .ca .f{color:#5c2d91}
+.ctrlv{position:absolute;right:14px;bottom:14px;background:var(--y);color:#111;font:800 14px var(--mono);padding:6px 10px;border-radius:8px;animation:pop .5s}
+.dlgsave{width:460px;background:#fff;color:#222;border-radius:10px;box-shadow:0 20px 50px rgba(0,0,0,.5);font-size:13px;overflow:hidden}
+.dlgsave .h{background:var(--gd);color:#fff;padding:8px 12px;font-weight:600}
+.dlgsave .b{padding:14px 16px}
+.dlgsave .fld{display:grid;grid-template-columns:70px 1fr;gap:8px;align-items:center;margin-bottom:10px}
+.dlgsave .in{border:1px solid #aaa;padding:6px 8px;border-radius:3px}
+.dlgsave .in.hot{border:2px solid var(--gd);background:#eaf7ef;font-weight:700;animation:gpulse 1.4s infinite}
+.dlgsave .ft{display:flex;justify-content:flex-end;gap:8px;padding:0 16px 14px}
+.dlgsave .ft span{padding:5px 16px;border:1px solid #999;border-radius:4px}
+.dlgsave .ft .ok{background:var(--gd);color:#fff;border-color:var(--gd)}
+.mlist div{padding:5px 8px;border-bottom:1px solid #eee;font-family:var(--mono);font-size:12.5px}
+.mlist .sel{background:var(--gd);color:#fff}
+/* map */
+.map{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.mc{background:linear-gradient(160deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:16px;padding:18px;cursor:pointer;transition:.3s;position:relative;overflow:hidden}
+.mc:hover{transform:translateY(-6px);border-color:var(--g2);box-shadow:0 14px 30px rgba(0,0,0,.35)}
+.mc .ic{font-size:38px;display:inline-block;animation:bob 2.6s ease-in-out infinite}
+.mc .no{position:absolute;right:14px;top:10px;font:900 44px var(--mono);color:rgba(51,196,129,.12)}
+.mc h3{font-size:18px;margin:8px 0 4px}
+.mc .sh{font:12px var(--mono);color:var(--g2)}
+.mc .st{color:var(--y);font-size:14px;margin-top:6px}.mc .st i,.stars i{color:#2c4c3c;font-style:normal}
+.mc.xls{background:linear-gradient(160deg,#0f3a26,#0a1f15);border-color:var(--g)}
+/* exercise */
+.exhead{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:6px}
+.exhead h2{margin-bottom:14px}
+.exb{display:flex;gap:10px;align-items:center;margin-bottom:20px}
+.sbadge{background:#fff;color:var(--gd);padding:7px 14px;border-radius:8px;font-size:14px;font-weight:600;box-shadow:0 6px 16px rgba(0,0,0,.3)}
+.sbadge b{color:var(--gd);font-family:var(--mono)}
+.stars{color:var(--y);font-size:18px;letter-spacing:2px}
+.obj{padding:13px 16px;border-left:4px solid var(--y);background:rgba(255,209,102,.07);border-radius:0 12px 12px 0;font-size:16.5px;line-height:1.45;margin-bottom:14px}
+.lbl2{font:700 12px var(--mono);letter-spacing:.15em;color:var(--g2);margin-bottom:8px}
+.lbl2 span{color:var(--m);font-weight:400;letter-spacing:0}
+.tsteps{list-style:none;counter-reset:t}
+.tsteps li{counter-increment:t;position:relative;padding:8px 12px 8px 44px;margin-bottom:6px;border-radius:10px;border:1px solid transparent;font-size:15px;line-height:1.4;color:#cfe8da;cursor:pointer;transition:.3s}
+.tsteps li::before{content:counter(t);position:absolute;left:10px;top:8px;width:24px;height:24px;border-radius:50%;background:#1b3a2b;color:var(--g2);display:grid;place-items:center;font:700 12px var(--mono);transition:.3s}
+.tsteps li:hover{background:rgba(255,255,255,.03)}
+.tsteps li.done{color:var(--m);text-decoration:line-through;text-decoration-color:rgba(51,196,129,.5)}
+.tsteps li.done::before{content:"✓";background:var(--g);color:#06130c}
+.tsteps li.on{background:var(--panel2);border-color:var(--y);color:#fff;transform:translateX(6px)}
+.tsteps li.on::before{background:var(--y);color:#111}
+.tsteps kbd{font-size:12px;padding:1px 6px}
+.dtabs{display:flex;gap:6px;margin-bottom:10px}
+.dtabs button{font:700 14px var(--sans);padding:9px 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--m);cursor:pointer;transition:.2s}
+.dtabs button.on{background:var(--panel2);color:#fff;border-color:var(--g2)}
+.dview{display:none}
+.dview.on{display:block;animation:rise .4s both}
+.demo{position:relative;height:420px}
+.dctrl{display:flex;gap:8px;align-items:center;margin-bottom:12px;min-height:44px}
+.dnote{color:var(--m);font-size:13.5px;margin-left:6px}
+.what{list-style:none;margin-bottom:10px}
+.what li{padding:4px 0 4px 26px;position:relative;font-size:15px;line-height:1.4;color:#cfe8da}
+.what li::before{content:"💡";position:absolute;left:0}
+.codebox{position:relative;background:#0a1712;border:1px solid var(--line);border-radius:12px;max-height:310px;overflow:auto}
+.codebox .code{padding:10px 0;user-select:text}
+.codebox .code .ln{white-space:pre}
+.copy{position:sticky;float:right;top:8px;margin:8px 8px 0 0;z-index:2;font:700 13px var(--sans);padding:7px 12px;border-radius:8px;border:0;background:var(--y);color:#111;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.4)}
+.copy.ok{background:var(--g2)}
+.edit{outline:1px dashed #9cc7b0 !important;outline-offset:-3px;cursor:text}
+.edit:focus{outline:2px solid var(--b) !important;background:#eef9ff !important}
+.lr{display:grid;grid-template-columns:34px 1.1fr .9fr 1.4fr 1fr;background:#fff;color:#1b2a22;font-size:13px;height:30px;line-height:30px;border-bottom:1px solid #e3e9e5;overflow:hidden;transition:height .5s,background .4s,opacity .5s}
+.lr>span{padding:0 6px;white-space:pre;overflow:hidden}
+.lr>span:first-child{background:#e6ece8;color:#5b6f64;text-align:center;font:600 12px var(--mono)}
+.lr.hd{background:#e2efda;font-weight:700}
+.lr.gone{height:0;opacity:0}
+.lr.dup{background:#ffd2d9}
+.lr.empty{background:#fff7e0}
+.sp{background:#ffb86b;color:#ffb86b;border-radius:2px;text-decoration:none}
+.lwrap{border-radius:8px;overflow:hidden;box-shadow:0 16px 40px rgba(0,0,0,.35)}
+.phase{display:inline-block;font:700 13px var(--mono);color:#111;background:var(--y);padding:5px 10px;border-radius:7px;opacity:0;transition:.3s}
+.phase.on{opacity:1;animation:pop .4s}
+.pdfdoc{position:absolute;right:30px;top:90px;width:120px;height:150px;background:#fff;border-radius:6px;box-shadow:0 14px 30px rgba(0,0,0,.45);display:grid;place-items:center;color:#d93025;font:900 28px var(--sans);transform:scale(0) rotate(-10deg);transition:.5s cubic-bezier(.3,1.5,.5,1);clip-path:polygon(0 0,75% 0,100% 18%,100% 100%,0 100%)}
+.pdfdoc.on{transform:scale(1) rotate(0)}
+.fly{transition:transform .9s cubic-bezier(.6,0,.3,1),opacity .9s}
+.fly.go{transform:translate(260px,20px) scale(.18) rotate(8deg);opacity:0}
+.fname{margin-top:14px;font:700 14px var(--mono);background:var(--panel2);border:1px solid var(--g2);border-radius:8px;padding:8px 12px;display:inline-block;opacity:0;transition:.4s}
+.fname.on{opacity:1;animation:pop .45s}
+.rowhl{box-shadow:inset 0 0 0 2px var(--y)}
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas>
+<div id="stage">
+
+<section class="slide" data-id="title">
+  <div id="floaters"></div>
+  <div class="title-wrap">
+    <div class="kicker anim">Excel avanzado · Automatización</div>
+    <h1 class="anim" style="--d:.15s">Macros en <span class="grad">Excel</span></h1>
+    <p class="lead anim" style="--d:.3s">Automatiza lo repetitivo y deja que Excel trabaje por ti</p>
+    <div class="title-sheet anim" style="--d:.45s"><div id="titleSheet"></div><div class="badge1" id="badge1">⚡ ¡Hecho en 1 clic!</div></div>
+    <div class="hint anim" style="--d:.7s">Navega con <kbd>←</kbd> <kbd>→</kbd> · <kbd>F</kbd> pantalla completa · 📗 Archivo de práctica: <b>Ejercicios_Macros_Excel.xlsx</b></div>
+  </div>
+</section>
+
+<section class="slide" data-id="race">
+  <div class="kicker anim">01 · Concepto</div>
+  <h2 class="anim" style="--d:.1s">¿Qué es una <span class="grad">macro</span>?</h2>
+  <div class="cols" style="grid-template-columns:1fr 1.25fr">
+    <div>
+      <p class="lead anim" style="--d:.2s">Una macro es una <b>serie de pasos guardados</b> que Excel repite automáticamente con un clic o un atajo. Por dentro está escrita en <b>VBA</b>, pero no necesitas ser programador para usarla.</p>
+      <div class="anim" style="--d:.35s;margin-top:18px"><span class="pill">🎬 Se graba</span><span class="pill">📋 Se copia y pega</span><span class="pill">⚡ Se ejecuta</span></div>
+      <div class="analogy anim" style="--d:.5s">🎹 Es como una <b>pianola</b>: registra las teclas una vez… y después toca la canción sola, siempre igual.</div>
+    </div>
+    <div class="anim" style="--d:.3s">
+      <div class="race">
+        <div class="lane" id="laneM"><div class="who">🧑‍💻 Manual</div><div class="cells"></div><div class="time">0.0 s</div></div>
+        <div class="lane" id="laneA"><div class="who">🤖 Macro</div><div class="cells"></div><div class="time">0.0 s</div></div>
+      </div>
+      <div class="row" style="margin-top:18px"><button class="btn" id="raceBtn">▶ ¡Iniciar carrera!</button><span class="muted" style="font-size:14px">Llenar 10 celdas: persona vs. macro</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-id="uses">
+  <div class="kicker anim">02 · Usos</div>
+  <h2 class="anim" style="--d:.1s">¿Para qué sirven? <span class="muted" style="font-size:20px;font-weight:500">· pasa el cursor o toca cada tarjeta</span></h2>
+  <div class="flipgrid">
+    <div class="flip anim" style="--d:.15s"><div class="fi"><div class="ff"><div class="ic">🎨</div><h3>Formatear reportes</h3><p>Encabezados, colores y formatos en un clic</p></div><div class="fb"><h3>Ejemplo</h3><p>Dar el mismo formato corporativo a 50 reportes, siempre idéntico.</p></div></div></div>
+    <div class="flip anim" style="--d:.25s"><div class="fi"><div class="ff"><div class="ic" style="animation-delay:.3s">🧹</div><h3>Limpiar datos</h3><p>Duplicados, espacios y filas vacías</p></div><div class="fb"><h3>Ejemplo</h3><p>Depurar una base de clientes exportada del sistema en segundos.</p></div></div></div>
+    <div class="flip anim" style="--d:.35s"><div class="fi"><div class="ff"><div class="ic" style="animation-delay:.6s">🧾</div><h3>Cálculos repetitivos</h3><p>Fila por fila, sin arrastrar fórmulas</p></div><div class="fb"><h3>Ejemplo</h3><p>Calcular IVA y totales de cientos de productos de una sola vez.</p></div></div></div>
+    <div class="flip anim" style="--d:.45s"><div class="fi"><div class="ff"><div class="ic" style="animation-delay:.9s">📁</div><h3>Consolidar hojas</h3><p>12 meses → 1 resumen anual</p></div><div class="fb"><h3>Ejemplo</h3><p>Unir los reportes de cada mes en una sola tabla.</p></div></div></div>
+    <div class="flip anim" style="--d:.55s"><div class="fi"><div class="ff"><div class="ic" style="animation-delay:1.2s">📄</div><h3>Exportar a PDF</h3><p>Con nombre y fecha automáticos</p></div><div class="fb"><h3>Ejemplo</h3><p>Generar el PDF del reporte mensual listo para enviar.</p></div></div></div>
+    <div class="flip anim" style="--d:.65s"><div class="fi"><div class="ff"><div class="ic" style="animation-delay:1.5s">📊</div><h3>Reportes con botón</h3><p>Ordenar, totalizar y resaltar</p></div><div class="fb"><h3>Ejemplo</h3><p>Un botón «Generar reporte» que cualquier persona puede usar.</p></div></div></div>
+  </div>
+</section>
+
+<section class="slide" data-id="dev">
+  <div class="kicker anim">03 · Configuración</div>
+  <h2 class="anim" style="--d:.1s">Activa la pestaña <span class="grad">Desarrollador</span></h2>
+  <div class="cols" style="grid-template-columns:720px 1fr">
+    <div class="xl anim" id="xl4" style="--d:.2s">
+      <div class="xl-title"><span class="d"><i></i><i></i><i></i></span>Libro1 - Excel</div>
+      <div class="xl-tabs"><span class="file" id="tFile">Archivo</span><span class="act" id="tHome">Inicio</span><span>Insertar</span><span>Fórmulas</span><span>Datos</span><span>Revisar</span><span>Vista</span><span class="devtab" id="tDev">Desarrollador</span></div>
+      <div class="xl-ribbon" id="rib4"></div>
+      <div class="xl-grid"></div>
+      <div class="xl-menu" id="menu4"><div>⬅</div><div>Inicio</div><div>Nuevo</div><div>Abrir</div><div>Información</div><div>Guardar</div><div>Guardar como</div><div>Imprimir</div><div class="sp" id="mOpt">Opciones</div></div>
+      <div class="xl-dialog" id="dlg4">
+        <div class="dlg-h">Opciones de Excel</div>
+        <div class="dlg-l" id="dlgL"><div class="sel">General</div><div>Fórmulas</div><div>Datos</div><div>Revisión</div><div>Guardar</div><div>Avanzadas</div><div id="dCust">Personalizar cinta de opciones</div><div>Barra de acceso rápido</div><div>Complementos</div><div>Centro de confianza</div></div>
+        <div class="dlg-r"><div class="t">Pestañas principales</div>
+          <label><span class="cb on">✓</span>Inicio</label><label><span class="cb on">✓</span>Insertar</label><label><span class="cb">✓</span>Dibujar</label><label><span class="cb on">✓</span>Fórmulas</label><label><span class="cb on">✓</span>Datos</label><label><span class="cb on">✓</span>Revisar</label><label><span class="cb on">✓</span>Vista</label><label id="rowDev"><span class="cb" id="cbDev">✓</span>Desarrollador</label><label><span class="cb on">✓</span>Complementos</label>
+        </div>
+        <div class="dlg-f"><span id="dOk" class="ok">Aceptar</span><span>Cancelar</span></div>
+      </div>
+      <svg class="cursor" id="cur4" viewBox="0 0 24 24"><path d="M3 2l7 19 2.5-7.5L20 11z" fill="#fff" stroke="#111" stroke-width="1.5" stroke-linejoin="round"/></svg>
+    </div>
+    <div>
+      <ol class="steps anim" id="steps4" style="--d:.3s"><li><b>Archivo</b></li><li><b>Opciones</b></li><li><b>Personalizar cinta de opciones</b></li><li>Marca ☑ <b>Desarrollador</b></li><li><b>Aceptar</b> 🎉</li></ol>
+      <button class="btn ghost anim" id="devAgain" style="--d:.5s">↺ Ver de nuevo</button>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-id="howto">
+  <div class="kicker anim">04 · Usar el código</div>
+  <h2 class="anim" style="--d:.1s">Copiar, pegar y <span class="grad">ejecutar</span> en 5 pasos</h2>
+  <div class="track anim" id="track" style="--d:.2s"><div class="fillline" id="fillline"></div>
+    <div class="tk"><div class="ci">⌨️</div><b>Abrir editor</b><small>Alt + F11</small></div>
+    <div class="tk"><div class="ci">➕</div><b>Insertar módulo</b><small>Insertar › Módulo</small></div>
+    <div class="tk"><div class="ci">📋</div><b>Pegar el código</b><small>Ctrl + V</small></div>
+    <div class="tk"><div class="ci">💾</div><b>Guardar .xlsm</b><small>Habilitado para macros</small></div>
+    <div class="tk"><div class="ci">▶️</div><b>Ejecutar</b><small>Alt + F8</small></div>
+  </div>
+  <div class="howview anim" style="--d:.35s">
+    <div class="hp"><div class="keysbig"><kbd>Alt</kbd>+<kbd>F11</kbd></div><div class="cap"><b>Abre el Editor de VBA</b>Es la «trastienda» de Excel, donde viven las macros. También desde Desarrollador › Visual Basic.</div></div>
+    <div class="hp"><div class="mvbe"><div class="mb"><span>Archivo</span><span>Edición</span><span>Ver</span><span class="hot">Insertar</span><span>Formato</span><span>Depuración</span></div><div class="dd"><div>Procedimiento…</div><div>UserForm</div><div class="hot">Módulo</div><div>Módulo de clase</div></div><div class="bd"><div class="tr"><div>📘 VBAProject</div><div>&nbsp;📂 Objetos</div><div>&nbsp;📂 Módulos</div><div class="new">&nbsp;&nbsp;📜 Módulo1</div></div><div class="ca"></div></div></div><div class="cap"><b>Insertar › Módulo</b>Se crea una hoja en blanco para el código: <b>Módulo1</b>.</div></div>
+    <div class="hp"><div class="mvbe"><div class="mb"><span>Archivo</span><span>Edición</span><span>Ver</span><span>Insertar</span></div><div class="bd"><div class="tr"><div>📘 VBAProject</div><div>&nbsp;📂 Módulos</div><div class="new" style="animation:none">&nbsp;&nbsp;📜 Módulo1</div></div><div class="ca" id="pasteArea"></div></div></div><div class="cap"><b>Pega el código</b>Cópialo del archivo de práctica o de la diapositiva del ejercicio. No necesitas escribirlo.</div></div>
+    <div class="hp"><div class="dlgsave"><div class="h">Guardar como</div><div class="b"><div class="fld"><span>Nombre:</span><div class="in">Ejercicios_Macros_Excel</div></div><div class="fld"><span>Tipo:</span><div class="in hot">Libro de Excel habilitado para macros (*.xlsm)</div></div></div><div class="ft"><span class="ok">Guardar</span><span>Cancelar</span></div></div><div class="cap"><b>Guarda como .xlsm</b>Si lo guardas como .xlsx, Excel <b>borra</b> las macros.</div></div>
+    <div class="hp"><div class="dlgsave"><div class="h">Macro</div><div class="b"><div class="mlist"><div>FormatoEncabezado</div><div>RegistrarAsistencia</div><div class="sel">CalcularIVA</div><div>SemaforoVentas</div></div></div><div class="ft"><span class="ok" style="animation:gpulse 1.3s infinite">Ejecutar</span><span>Cancelar</span></div></div><div class="cap"><b>Alt + F8 › Ejecutar</b>Elige la macro y listo. También puedes asignarla a un botón o a un atajo.</div></div>
+  </div>
+</section>
+
+<section class="slide" data-id="sec">
+  <div class="kicker anim">05 · Seguridad</div>
+  <h2 class="anim" style="--d:.1s">Macros con <span class="grad">responsabilidad</span></h2>
+  <div class="sec">
+    <div class="anim" style="--d:.2s">
+      <div class="ext"><span class="e no">.xlsx</span><div><b>Libro normal</b><p>No guarda macros: el código se pierde</p></div></div>
+      <div class="ext"><span class="e">.xlsm</span><div><b>Habilitado para macros</b><p>El formato que debes usar</p></div></div>
+      <div class="ext"><span class="e">.xlsb</span><div><b>Libro binario</b><p>Guarda macros, más ligero y rápido</p></div></div>
+      <div class="ext"><span class="e">.xlam</span><div><b>Complemento</b><p>Tus macros disponibles en todos los libros</p></div></div>
+    </div>
+    <div class="anim" style="--d:.3s">
+      <div class="shield"><div class="orbit"></div>
+        <svg viewBox="0 0 100 115"><defs><linearGradient id="sg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#33c481"/><stop offset="1" stop-color="#107c41"/></linearGradient><clipPath id="sc"><path d="M50 4 L92 18 V54 C92 82 72 100 50 110 C28 100 8 82 8 54 V18 Z"/></clipPath></defs>
+          <path d="M50 4 L92 18 V54 C92 82 72 100 50 110 C28 100 8 82 8 54 V18 Z" fill="url(#sg)" opacity=".25" stroke="#33c481" stroke-width="3"/>
+          <g clip-path="url(#sc)"><rect x="0" y="0" width="100" height="6" fill="#ffd166" opacity=".7"><animate attributeName="y" values="0;110;0" dur="3s" repeatCount="indefinite"/></rect></g>
+          <path d="M33 56 L46 69 L70 42" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="60" stroke-dashoffset="60"><animate attributeName="stroke-dashoffset" values="60;0;0;60" keyTimes="0;.3;.85;1" dur="4s" repeatCount="indefinite"/></path></svg></div>
+      <div class="secbar yl anim" style="--d:.6s">⚠️ <span><b style="color:#222">ADVERTENCIA DE SEGURIDAD</b> Las macros se han deshabilitado.</span><span class="x pul">Habilitar contenido</span></div>
+      <div class="secbar rd anim" style="--d:.9s">⛔ <span><b style="color:#222">RIESGO DE SEGURIDAD</b> Se bloquearon las macros porque el origen del archivo (internet) no es de confianza.</span></div>
+      <p class="muted anim" style="--d:1.1s;font-size:14px;line-height:1.5;text-align:center">Habilita macros solo en archivos de <b>confianza</b>. Las macros <b>no se deshacen</b> con Ctrl + Z: guarda antes de ejecutar.</p>
+    </div>
+    <div class="anim" style="--d:.4s">
+      <div style="font-weight:800;font-size:19px;margin-bottom:10px">🕵️ ¿Lo habilitarías? <span class="muted" style="font-size:13px;font-weight:500">toca cada archivo</span></div>
+      <div id="files"></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-id="map">
+  <div class="kicker anim">06 · Práctica</div>
+  <h2 class="anim" style="--d:.1s">7 ejercicios, <span class="grad">7 hojas</span> del archivo</h2>
+  <div class="map anim" id="map" style="--d:.2s"></div>
+</section>
+
+<!-- exercise slides are inserted here -->
+
+<section class="slide" data-id="ai" id="aiSlide">
+  <div class="kicker anim">Extra · IA generativa</div>
+  <h2 class="anim" style="--d:.1s">Pídele la macro a la <span class="grad">IA</span></h2>
+  <div class="cols" style="grid-template-columns:1.3fr .7fr">
+    <div class="anim" style="--d:.2s">
+      <div class="win chat"><div class="win-bar"><i></i><i></i><i></i><span>Asistente de IA</span></div><div class="msgs" id="aiMsgs"></div>
+        <div class="cin"><div class="inp" id="aiInp"></div><div class="send" id="aiSend">➤</div></div></div>
+      <div class="pchips" id="aiChips"></div>
+    </div>
+    <div class="panel anim" style="--d:.35s">
+      <div style="font-weight:800;font-size:18px;margin-bottom:6px">✅ Antes de ejecutarla</div>
+      <ul class="chk" id="aiChk"><li><i>✓</i><span>Pide que te explique qué hace</span></li><li><i>✓</i><span>Pruébala en una <b>copia</b> del archivo</span></li><li><i>✓</i><span>Revisa nombres de hojas y rangos</span></li><li><i>✓</i><span>Guarda como <b>.xlsm</b></span></li></ul>
+      <p class="muted" style="font-size:14px;margin-top:12px;line-height:1.45">💬 Buen pedido = <b>qué hoja</b> + <b>qué columnas</b> + <b>qué resultado</b> quieres.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-id="quiz">
+  <div class="kicker anim">Reto</div>
+  <h2 class="anim" style="--d:.1s">Quiz <span class="grad">relámpago</span> ⚡</h2>
+  <div class="quiz panel anim" id="quiz" style="--d:.2s;padding:26px 30px"></div>
+</section>
+
+<section class="slide" data-id="end">
+  <div class="kicker anim">Para llevar</div>
+  <h2 class="anim" style="--d:.1s">Atajos <span class="grad">esenciales</span></h2>
+  <div class="cols" style="grid-template-columns:1.1fr .9fr;align-items:center">
+    <div class="keys anim" id="keys" style="--d:.2s"></div>
+    <div class="anim" style="--d:.35s;text-align:center">
+      <div class="robot">🤖</div>
+      <div style="font-size:40px;font-weight:900;line-height:1.1;margin:10px 0">¡Ahora te toca<br><span class="grad">automatizar!</span></div>
+      <p class="lead" style="font-size:18px">Graba · Copia · Pega · Ejecuta</p>
+      <div class="row" style="justify-content:center;margin-top:18px"><button class="btn" id="party">🎉 Celebrar</button><button class="btn ghost" id="toStart">↺ Volver al inicio</button></div>
+    </div>
+  </div>
+</section>
+
+</div>
+<canvas id="fx"></canvas>
+<div id="progress"><i></i></div>
+<nav id="nav"><button id="prev" title="Anterior">‹</button><div id="dots"></div><button id="next" title="Siguiente">›</button><span id="count"></span><button id="fs" title="Pantalla completa (F)">⛶</button></nav>
+
+<script>
+const EJ=[{"id": 1, "sheet": "Ej1_Formato", "title": "Grabar un formato", "icon": "🎬", "level": 1, "obj": "Grabar una macro que dé formato al encabezado y a la columna de ventas, sin escribir código.", "steps": ["Desarrollador › Grabar macro. Nombre: FormatoEncabezado · Atajo: Ctrl + Mayús + F.", "Selecciona A1:D1.", "Aplica Negrita, relleno verde y color de fuente blanco.", "Selecciona D2:D6 y aplica formato de moneda sin decimales.", "Desarrollador › Detener grabación.", "Inicio › Borrar › Borrar formatos en A1:D6 y prueba con Ctrl + Mayús + F."], "what": ["Excel convierte cada clic en una línea de código.", "La macro repite exactamente el mismo formato, en cualquier hoja."], "code": "Sub FormatoEncabezado()\n    ' Selecciona el encabezado\n    Range(\"A1:D1\").Select\n    ' Negrita, relleno verde y letra blanca\n    Selection.Font.Bold = True\n    Selection.Interior.Color = RGB(16, 124, 65)\n    Selection.Font.Color = vbWhite\n    ' Formato de moneda en la columna Ventas\n    Range(\"D2:D6\").NumberFormat = \"$#,##0\"\nEnd Sub", "head": ["Producto", "Región", "Unidades", "Ventas"], "rows": [["Laptop", "Sierra", 12, 9600], ["Monitor", "Costa", 30, 5400], ["Teclado", "Austro", 55, 1650], ["Mouse", "Amazonía", 80, 960], ["Impresora", "Insular", 7, 2100]]}, {"id": 2, "sheet": "Ej2_Asistencia", "title": "Registro de asistencia", "icon": "🙋", "level": 1, "obj": "Pedir el nombre con un cuadro de diálogo y anotarlo con la fecha y hora en la siguiente fila libre.", "steps": ["Pulsa Alt + F11 para abrir el Editor de VBA.", "Menú Insertar › Módulo.", "Selecciona las celdas del CÓDIGO (más abajo), cópialas (Ctrl + C) y pégalas en el módulo (Ctrl + V).", "Cierra el editor y vuelve a esta hoja.", "Alt + F8 › RegistrarAsistencia › Ejecutar. Escribe tu nombre y acepta.", "Ejecútala varias veces: cada registro se agrega debajo."], "what": ["InputBox muestra un cuadro para escribir el nombre.", "Busca la primera fila vacía y escribe ahí el nombre y la hora (Now).", "MsgBox confirma el registro."], "code": "Sub RegistrarAsistencia()\n    Dim nombre As String, fila As Long\n    ' Pide el nombre al usuario\n    nombre = InputBox(\"¿Cómo te llamas?\", \"Registro de asistencia\")\n    If nombre = \"\" Then Exit Sub   ' Si cancela, no hace nada\n    ' Primera fila vacía de la columna A\n    fila = Cells(Rows.Count, 1).End(xlUp).Row + 1\n    Cells(fila, 1).Value = nombre\n    Cells(fila, 2).Value = Now\n    Cells(fila, 2).NumberFormat = \"dd/mm/yyyy hh:mm\"\n    MsgBox \"Hola, \" & nombre & \". Tu asistencia quedó registrada.\"\nEnd Sub", "head": ["Nombre", "Fecha y hora"], "rows": [["Ejemplo: Ana Pérez", "09/12/2026 08:05"]]}, {"id": 3, "sheet": "Ej3_IVA", "title": "Calcular IVA fila por fila", "icon": "🧾", "level": 2, "obj": "Recorrer todos los productos y calcular el IVA (15 %) y el total de cada uno.", "steps": ["Pulsa Alt + F11 para abrir el Editor de VBA.", "Menú Insertar › Módulo.", "Selecciona las celdas del CÓDIGO (más abajo), cópialas (Ctrl + C) y pégalas en el módulo (Ctrl + V).", "Cierra el editor y vuelve a esta hoja.", "Alt + F8 › CalcularIVA › Ejecutar.", "Agrega más productos al final y vuelve a ejecutarla: la macro los detecta sola."], "what": ["Encuentra la última fila con datos.", "Un bucle For repite el cálculo en cada fila: IVA = Precio × 15 %, Total = Precio + IVA.", "Da formato de moneda y avisa cuántos productos procesó."], "code": "Sub CalcularIVA()\n    Dim fila As Long, ultima As Long\n    ' Última fila con datos en la columna A\n    ultima = Cells(Rows.Count, 1).End(xlUp).Row\n    ' Repite para cada producto (desde la fila 2)\n    For fila = 2 To ultima\n        Cells(fila, 3).Value = Cells(fila, 2).Value * 0.15   ' IVA 15 %\n        Cells(fila, 4).Value = Cells(fila, 2).Value + Cells(fila, 3).Value\n    Next fila\n    Range(\"B2:D\" & ultima).NumberFormat = \"$#,##0.00\"\n    MsgBox \"IVA calculado para \" & (ultima - 1) & \" productos\"\nEnd Sub", "head": ["Producto", "Precio", "IVA 15%", "Total"], "rows": [["Cuaderno", 2.5, null, null], ["Esfero", 0.6, null, null], ["Mochila", 28, null, null], ["Calculadora", 15.9, null, null], ["Resma papel", 5.2, null, null], ["Marcador", 1.1, null, null], ["Carpeta", 3.75, null, null], ["Grapadora", 7.4, null, null]]}, {"id": 4, "sheet": "Ej4_Semaforo", "title": "Semáforo de ventas", "icon": "🚦", "level": 2, "obj": "Clasificar a cada vendedor según sus ventas y pintar el estado con colores.", "steps": ["Pulsa Alt + F11 para abrir el Editor de VBA.", "Menú Insertar › Módulo.", "Selecciona las celdas del CÓDIGO (más abajo), cópialas (Ctrl + C) y pégalas en el módulo (Ctrl + V).", "Cierra el editor y vuelve a esta hoja.", "Alt + F8 › SemaforoVentas › Ejecutar.", "Cambia algunas ventas y ejecútala otra vez para ver cómo cambian los colores."], "what": ["Revisa a cada vendedor con un bucle.", "If…ElseIf…Else decide: ≥ 15 000 Excelente · ≥ 8 000 Meta cumplida · menos, Bajo la meta.", "Escribe el estado y pinta la celda (amarillo, verde o rojo)."], "code": "Sub SemaforoVentas()\n    Dim fila As Long, ultima As Long, ventas As Double\n    ultima = Cells(Rows.Count, 1).End(xlUp).Row\n    For fila = 2 To ultima\n        ventas = Cells(fila, 2).Value\n        If ventas >= 15000 Then\n            Cells(fila, 3).Value = \"Excelente\"\n            Cells(fila, 3).Interior.Color = RGB(255, 230, 153)\n        ElseIf ventas >= 8000 Then\n            Cells(fila, 3).Value = \"Meta cumplida\"\n            Cells(fila, 3).Interior.Color = RGB(198, 239, 206)\n        Else\n            Cells(fila, 3).Value = \"Bajo la meta\"\n            Cells(fila, 3).Interior.Color = RGB(255, 199, 206)\n        End If\n    Next fila\nEnd Sub", "head": ["Vendedor", "Ventas", "Estado"], "rows": [["Andrea", 16200, null], ["Bruno", 7400, null], ["Carla", 9800, null], ["Diego", 15050, null], ["Elena", 4300, null], ["Fernando", 8000, null], ["Gabriela", 12600, null], ["Héctor", 6900, null]]}, {"id": 5, "sheet": "Ej5_Limpieza", "title": "Limpiar una base de datos", "icon": "🧹", "level": 3, "obj": "Quitar espacios sobrantes, eliminar filas vacías y borrar clientes duplicados.", "steps": ["Pulsa Alt + F11 para abrir el Editor de VBA.", "Menú Insertar › Módulo.", "Selecciona las celdas del CÓDIGO (más abajo), cópialas (Ctrl + C) y pégalas en el módulo (Ctrl + V).", "Cierra el editor y vuelve a esta hoja.", "Antes de ejecutar, observa: hay espacios extra, filas vacías y repetidos.", "Alt + F8 › LimpiarDatos › Ejecutar y compara el resultado."], "what": ["TRIM (ESPACIOS) quita los espacios sobrantes de cada texto.", "Recorre de abajo hacia arriba y elimina las filas vacías.", "RemoveDuplicates borra los registros repetidos."], "code": "Sub LimpiarDatos()\n    Dim fila As Long, ultima As Long, celda As Range\n    ultima = Cells(Rows.Count, 1).End(xlUp).Row\n    ' 1. Quitar espacios sobrantes (columnas A a C)\n    For Each celda In Range(\"A2:C\" & ultima)\n        If celda.Value <> \"\" Then celda.Value = Application.WorksheetFunction.Trim(celda.Value)\n    Next celda\n    ' 2. Eliminar filas vacías (de abajo hacia arriba)\n    For fila = ultima To 2 Step -1\n        If Application.WorksheetFunction.CountA(Range(\"A\" & fila & \":D\" & fila)) = 0 Then\n            Range(\"A\" & fila & \":D\" & fila).Delete Shift:=xlUp\n        End If\n    Next fila\n    ' 3. Quitar duplicados\n    ultima = Cells(Rows.Count, 1).End(xlUp).Row\n    Range(\"A1:D\" & ultima).RemoveDuplicates Columns:=Array(1, 2, 3, 4), Header:=xlYes\n    MsgBox \"Datos limpios\"\nEnd Sub", "head": ["Cliente", "Ciudad", "Correo", "Teléfono"], "rows": [["  Ana   Torres", "Quito ", "ana.torres@correo.com", "099-123-4567"], [null, null, null, null], ["Luis Mena", "  Cuenca", "luis.mena@correo.com", "098-555-1020"], ["María  Vera", "Guayaquil", "maria.vera@correo.com", "097-444-8899"], ["Luis Mena", "Cuenca", "luis.mena@correo.com", "098-555-1020"], [null, null, null, null], ["Pedro Ríos ", "Loja", "pedro.rios@correo.com", "096-222-3344"], ["  Ana Torres", "Quito", "ana.torres@correo.com", "099-123-4567"], ["Sofía Cano", "Ambato  ", "sofia.cano@correo.com", "095-777-1234"]]}, {"id": 6, "sheet": "Ej6_Reporte", "title": "Reporte con un botón", "icon": "📊", "level": 2, "obj": "Crear un botón que ordene las ventas, agregue el total y resalte la mejor ciudad.", "steps": ["Pulsa Alt + F11 para abrir el Editor de VBA.", "Menú Insertar › Módulo.", "Selecciona las celdas del CÓDIGO (más abajo), cópialas (Ctrl + C) y pégalas en el módulo (Ctrl + V).", "Cierra el editor y vuelve a esta hoja.", "Desarrollador › Insertar › Botón (control de formulario) y dibújalo junto a la tabla.", "En la ventana Asignar macro elige GenerarReporte › Aceptar.", "Cambia el texto del botón a «Generar reporte» y haz clic."], "what": ["Ordena la tabla de mayor a menor venta.", "Escribe la fila TOTAL con la fórmula SUM (SUMA).", "Resalta en amarillo la ciudad que más vendió."], "code": "Sub GenerarReporte()\n    ' Ordena de mayor a menor según la columna Ventas\n    Range(\"A1:B7\").Sort Key1:=Range(\"B2\"), Order1:=xlDescending, Header:=xlYes\n    ' Fila de total (en VBA las fórmulas van en inglés: SUM)\n    Range(\"A8\").Value = \"TOTAL\"\n    Range(\"B8\").Formula = \"=SUM(B2:B7)\"\n    Range(\"A8:B8\").Font.Bold = True\n    ' Resalta el primer lugar\n    Range(\"A2:B2\").Interior.Color = RGB(255, 230, 153)\n    MsgBox \"Reporte listo\"\nEnd Sub", "head": ["Ciudad", "Ventas"], "rows": [["Quito", 12400], ["Guayaquil", 18900], ["Cuenca", 9700], ["Ambato", 6300], ["Riobamba", 4800], ["Loja", 7200]]}, {"id": 7, "sheet": "Ej7_PDF", "title": "Exportar a PDF", "icon": "📄", "level": 1, "obj": "Guardar el reporte de esta hoja como PDF, con la fecha en el nombre del archivo.", "steps": ["Guarda primero el libro como .xlsm (Archivo › Guardar como).", "Pulsa Alt + F11 para abrir el Editor de VBA.", "Menú Insertar › Módulo.", "Selecciona las celdas del CÓDIGO (más abajo), cópialas (Ctrl + C) y pégalas en el módulo (Ctrl + V).", "Cierra el editor y vuelve a esta hoja.", "Alt + F8 › ExportarPDF › Ejecutar.", "El PDF se abre solo y queda guardado en la misma carpeta del libro."], "what": ["Arma el nombre: hoja + fecha de hoy + .pdf.", "ExportAsFixedFormat guarda solo el área de impresión (A1:D8).", "Abre el PDF y muestra dónde quedó guardado."], "code": "Sub ExportarPDF()\n    Dim ruta As String\n    ' Carpeta del libro + nombre de la hoja + fecha de hoy\n    ruta = ThisWorkbook.Path & Application.PathSeparator & _\n           ActiveSheet.Name & \"_\" & Format(Date, \"yyyy-mm-dd\") & \".pdf\"\n    ActiveSheet.ExportAsFixedFormat Type:=xlTypePDF, Filename:=ruta, _\n           OpenAfterPublish:=True\n    MsgBox \"PDF guardado en: \" & ruta\nEnd Sub", "head": ["Mes", "Ingresos", "Gastos", "Utilidad"], "rows": [["Julio", 8200, 5100, null], ["Agosto", 9100, 5400, null], ["Septiembre", 8700, 5900, null], ["Octubre", 10400, 6100, null], ["Noviembre", 11200, 6300, null], ["Diciembre", 12800, 7000, null]]}];
+/* ================= helpers ================= */
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+let timers=[];
+const later=(f,ms)=>{const t=setTimeout(f,ms);timers.push(t);return t};
+const every=(f,ms)=>{const t=setInterval(f,ms);timers.push(t);return t};
+const wait=ms=>new Promise(r=>later(r,ms));
+const clearTimers=()=>{timers.forEach(t=>{clearTimeout(t);clearInterval(t)});timers=[]};
+const TOK={};const alive=k=>{const t=TOK[k]=(TOK[k]||0)+1;return()=>TOK[k]===t};
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const KW='Sub|End|Dim|As|For|To|Next|If|Then|Else|ElseIf|Integer|String|Double|Boolean|Long|Date|Set|Each|In|With|True|False|Step|Function|Do|While|Loop|Exit|Not|And|Or|Nothing|Variant|Worksheet|Range|Workbook';
+const RE=new RegExp('("[^"\\n]*"?)|(\'[^\\n]*)|(\\b\\d+(?:\\.\\d+)?\\b)|\\b('+KW+')\\b(?!\\()|(\\b[A-Za-z_][\\w.]*(?=\\())','g');
+function hl(code){let out='',last=0,m;RE.lastIndex=0;while((m=RE.exec(code))){out+=esc(code.slice(last,m.index));const c=m[1]?'s':m[2]?'c':m[3]?'n':m[4]?'k':'f';out+=`<span class="${c}">${esc(m[0])}</span>`;last=RE.lastIndex}return out+esc(code.slice(last))}
+const codeHTML=code=>code.split('\n').map((l,i)=>`<div class="ln" data-n="${i+1}">${hl(l)||' '}</div>`).join('');
+async function typeLine(box,text,speed,ok){const d=document.createElement('div');d.className='ln';d.dataset.n=box.children.length+1;box.appendChild(d);const st=speed<12?3:1;for(let i=0;i<text.length;i+=st){if(!ok())return false;d.innerHTML=hl(text.slice(0,i))+'<span class="caret"></span>';await wait(speed)}if(!ok())return false;d.innerHTML=hl(text)||' ';return true}
+function makeSheet(el,rows,cols,o={}){el.classList.add('sheet');el.style.gridTemplateColumns=`34px ${o.cols||`repeat(${cols},1fr)`}`;let h='<div class="h"></div>';for(let c=0;c<cols;c++)h+=`<div class="h">${String.fromCharCode(65+c)}</div>`;for(let r=0;r<rows;r++){h+=`<div class="h">${r+1}</div>`;for(let c=0;c<cols;c++)h+=`<div class="c"></div>`}el.innerHTML=h;const cells=$$('.c',el);return{cells,cell:(r,c)=>cells[r*cols+c],row:r=>cells.slice(r*cols,r*cols+cols),clear(){cells.forEach(x=>{x.textContent='';x.className='c';x.removeAttribute('style');x.removeAttribute('contenteditable')})}}}
+const flash=c=>{c.classList.remove('pop');void c.offsetWidth;c.classList.add('pop')};
+const money=(n,d=0)=>'$'+Number(n).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+async function copyText(t,btn){let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(e){}
+  if(!ok){const ta=document.createElement('textarea');ta.value=t;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{ok=document.execCommand('copy')}catch(e){}ta.remove()}
+  btn.textContent=ok?'✅ ¡Copiado!':'Selecciona el código y Ctrl + C';btn.classList.toggle('ok',ok);setTimeout(()=>{btn.textContent='📋 Copiar código';btn.classList.remove('ok')},2200)}
+
+/* ================= build exercise slides ================= */
+const stage=$('#stage');
+const fmtStep=s=>esc(s).replace(/(Alt \+ F\d+|Ctrl \+ Mayús \+ F|Ctrl \+ [CV])/g,'<kbd>$1</kbd>').replace(/«(.*?)»/g,'<b>$1</b>');
+EJ.forEach(e=>{const s=document.createElement('section');s.className='slide';s.dataset.id='ex'+e.id;
+  s.innerHTML=`<div class="exhead"><div><div class="kicker anim">Ejercicio ${e.id} de ${EJ.length}</div><h2 class="anim" style="--d:.1s">${e.icon} ${esc(e.title)}</h2></div><div class="exb anim" style="--d:.2s"><span class="sbadge">📗 Hoja: <b>${e.sheet}</b></span><span class="stars">${'★'.repeat(e.level)}<i>${'★'.repeat(3-e.level)}</i></span></div></div>
+  <div class="cols" style="grid-template-columns:.92fr 1.08fr;gap:30px">
+    <div class="anim" style="--d:.2s"><div class="obj">🎯 ${esc(e.obj)}</div><div class="lbl2">PASOS <span>· toca cada paso para marcarlo</span></div><ol class="tsteps">${e.steps.map(x=>`<li>${fmtStep(x)}</li>`).join('')}</ol></div>
+    <div class="anim" style="--d:.3s"><div class="dtabs"><button class="on" data-v="d">▶ Demostración</button><button data-v="c">${e.id===1?'👀 Lo que graba Excel':'📋 Código listo para copiar'}</button></div>
+      <div class="dview dv-d on"><div class="demo" id="demo${e.id}"></div></div>
+      <div class="dview dv-c"><ul class="what">${e.what.map(w=>`<li>${esc(w)}</li>`).join('')}</ul><div class="codebox"><button class="copy">📋 Copiar código</button><div class="code sm">${codeHTML(e.code)}</div></div></div>
+    </div></div>`;
+  stage.insertBefore(s,$('#aiSlide'));
+  $$('.tsteps li',s).forEach(li=>li.onclick=()=>li.classList.toggle('done'));
+  $$('.dtabs button',s).forEach(b=>b.onclick=()=>{$$('.dtabs button',s).forEach(x=>x.classList.toggle('on',x===b));$('.dv-d',s).classList.toggle('on',b.dataset.v==='d');$('.dv-c',s).classList.toggle('on',b.dataset.v==='c')});
+  $('.copy',s).onclick=ev=>copyText(e.code,ev.currentTarget);
+});
+
+/* ================= stage & nav ================= */
+let S=1;
+function fit(){S=Math.min(innerWidth/1280,innerHeight/720);stage.style.transform=`translate(-50%,-50%) scale(${S})`;bgResize()}
+const slides=$$('.slide');const H={};let cur=null;
+const dots=$('#dots');slides.forEach((s,i)=>{const b=document.createElement('b');b.title='Diapositiva '+(i+1);b.onclick=()=>go(i);dots.appendChild(b)});
+const idx=id=>slides.findIndex(s=>s.dataset.id===id);
+function go(n){n=Math.max(0,Math.min(slides.length-1,n));if(n===cur)return;
+  if(cur!==null){const h=H[slides[cur].dataset.id];h&&h.leave&&h.leave()}
+  clearTimers();cur=n;
+  slides.forEach((s,i)=>{s.classList.toggle('active',i===n);s.classList.toggle('past',i<n)});
+  $('#progress i').style.width=((n+1)/slides.length*100)+'%';
+  $$('#dots b').forEach((b,i)=>b.classList.toggle('on',i===n));
+  $('#count').textContent=`${n+1} / ${slides.length}`;
+  try{history.replaceState(null,'','#'+(n+1))}catch(e){}
+  const h=H[slides[n].dataset.id];if(h&&h.enter)later(()=>h.enter(),60)}
+$('#prev').onclick=()=>go(cur-1);$('#next').onclick=()=>go(cur+1);
+function toggleFs(){try{if(!document.fullscreenElement){const r=document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();r&&r.catch&&r.catch(()=>{})}else document.exitFullscreen()}catch(e){}}
+$('#fs').onclick=toggleFs;
+addEventListener('keydown',e=>{if(/INPUT|TEXTAREA/.test(e.target.tagName)||e.target.isContentEditable)return;
+  if(['ArrowRight','PageDown'].includes(e.key)){e.preventDefault();go(cur+1)}
+  else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();go(cur-1)}
+  else if(e.key==='Home')go(0);else if(e.key==='End')go(slides.length-1);
+  else if(e.key==='f'||e.key==='F')toggleFs()});
+
+/* ================= background & confetti ================= */
+const bg=$('#bg'),bx=bg.getContext('2d'),fx=$('#fx'),fctx=fx.getContext('2d');let BW,BH,dpr=Math.min(devicePixelRatio||1,2),mx=0,my=0;
+const WORDS=['A1','=SUMA()','Macro','.xlsm','Alt+F11','Alt+F8','B2','⚡','IVA','PDF','Ctrl+V','▶','Módulo','Reporte','Σ','$','%','Filtro','Tabla'];
+let toks=[];
+function bgResize(){BW=innerWidth;BH=innerHeight;[bg,fx].forEach(c=>{c.width=BW*dpr;c.height=BH*dpr});bx.setTransform(dpr,0,0,dpr,0,0);fctx.setTransform(dpr,0,0,dpr,0,0)}
+const spawn=init=>({x:Math.random()*BW,y:init?Math.random()*BH:BH+30,v:.2+Math.random()*.5,t:WORDS[Math.random()*WORDS.length|0],s:11+Math.random()*13,a:.05+Math.random()*.11,z:.3+Math.random()});
+addEventListener('pointermove',e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5});
+let gt=0;function bgLoop(){gt+=.25;bx.clearRect(0,0,BW,BH);
+  const g=bx.createRadialGradient(BW*(.25+mx*.1),BH*(.1+my*.1),0,BW*.25,BH*.1,BW*.85);g.addColorStop(0,'rgba(33,163,102,.16)');g.addColorStop(1,'rgba(0,0,0,0)');bx.fillStyle=g;bx.fillRect(0,0,BW,BH);
+  const g2=bx.createRadialGradient(BW*.9,BH*.95,0,BW*.9,BH*.95,BW*.5);g2.addColorStop(0,'rgba(76,201,240,.07)');g2.addColorStop(1,'rgba(0,0,0,0)');bx.fillStyle=g2;bx.fillRect(0,0,BW,BH);
+  bx.strokeStyle='rgba(51,196,129,.045)';bx.lineWidth=1;bx.beginPath();const sp=48,oy=gt%sp;
+  for(let x=(mx*-20)%sp;x<BW;x+=sp){bx.moveTo(x,0);bx.lineTo(x,BH)}for(let y=-oy;y<BH;y+=sp/2){bx.moveTo(0,y);bx.lineTo(BW,y)}bx.stroke();
+  toks.forEach(t=>{bx.font=`${t.s}px Consolas,monospace`;bx.fillStyle=`rgba(120,230,170,${t.a})`;bx.fillText(t.t,t.x+mx*t.z*40,t.y+my*t.z*40);t.y-=t.v*t.z;if(t.y<-30)Object.assign(t,spawn(false))});
+  requestAnimationFrame(bgLoop)}
+let parts=[],fxRun=false;
+function confetti(x=innerWidth/2,y=innerHeight/2,n=120){const C=['#33c481','#ffd166','#4cc9f0','#ff5d73','#b388ff','#ffffff'];for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,sp=3+Math.random()*9;parts.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-6,s:5+Math.random()*7,c:C[i%C.length],r:Math.random()*6,vr:(Math.random()-.5)*.4,l:0,L:70+Math.random()*70})}if(!fxRun){fxRun=true;requestAnimationFrame(fxLoop)}}
+function fxLoop(){fctx.clearRect(0,0,BW,BH);parts=parts.filter(p=>p.l<p.L);parts.forEach(p=>{p.l++;p.vy+=.28;p.vx*=.985;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;fctx.save();fctx.globalAlpha=Math.max(0,1-p.l/p.L);fctx.translate(p.x,p.y);fctx.rotate(p.r);fctx.fillStyle=p.c;fctx.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);fctx.restore()});if(parts.length)requestAnimationFrame(fxLoop);else{fxRun=false;fctx.clearRect(0,0,BW,BH)}}
+const burst=(el,n=80)=>{const r=el.getBoundingClientRect();confetti(r.left+r.width/2,r.top+r.height/2,n)};
+
+/* ================= title ================= */
+(()=>{const fl=$('#floaters');const W=['=SUMA(B2:B9)','A1','Alt + F11','⚡','$9,600','.xlsm','IVA 15%','▶ Ejecutar','📊','🧹','📄 PDF','Ctrl + V','Σ Total','🤖','B2','Módulo1'];
+  W.forEach((w,i)=>{const d=document.createElement('div');d.className='fcell';d.textContent=w;const top=i%2===0;d.style.left=(Math.floor(i/2)*12.5+Math.random()*5)+'%';d.style.top=(top?2+Math.random()*14:84+Math.random()*8)+'%';d.style.animationDelay=(-Math.random()*8)+'s';d.style.animationDuration=(6+Math.random()*6)+'s';d.style.setProperty('--r',(Math.random()*14-7)+'deg');fl.appendChild(d)});
+  const D=EJ[0];const sh=makeSheet($('#titleSheet'),6,4);
+  const fill=()=>{sh.clear();[D.head,...D.rows].forEach((r,i)=>r.forEach((v,j)=>{const c=sh.cell(i,j);c.textContent=v;if(typeof v==='number')c.style.textAlign='right'}))};
+  H.title={enter(){const ok=alive('title');(async()=>{while(ok()){fill();$('#badge1').classList.remove('on');await wait(1300);if(!ok())return;
+    for(let j=0;j<4;j++){const c=sh.cell(0,j);c.style.background='#107c41';c.style.color='#fff';c.style.fontWeight='800';flash(c);await wait(90)}
+    for(let i=1;i<6;i++){const c=sh.cell(i,3);c.textContent=money(D.rows[i-1][3]);flash(c);if(i%2===0)sh.row(i).forEach(x=>x.style.background='#eef7f1');await wait(90)}
+    $('#badge1').classList.add('on');await wait(2800)}})()}}})();
+
+/* ================= race ================= */
+(()=>{const V=['120','85','240','310','105','98','77','150','64','230'];let cm,ca;
+  const mk=id=>{const c=$('#'+id+' .cells');c.innerHTML=V.map(()=>'<span></span>').join('');return $$('span',c)};
+  function reset(){cm=mk('laneM');ca=mk('laneA');$$('.race .time').forEach(t=>t.textContent='0.0 s');$$('.race .lane').forEach(l=>l.classList.remove('win'))}
+  async function race(){const ok=alive('race');reset();const btn=$('#raceBtn');btn.disabled=true;const t0=performance.now();let dM=false,dA=false;const tm=$('#laneM .time'),ta=$('#laneA .time');const el=()=>((performance.now()-t0)/1000).toFixed(1)+' s';
+    const tick=every(()=>{if(!dM)tm.textContent=el();if(!dA)ta.textContent=el()},50);
+    (async()=>{await wait(250);for(let i=0;i<ca.length;i++){if(!ok())return;ca[i].textContent=V[i];ca[i].className='fill';await wait(30)}dA=true;ta.textContent=el();$('#laneA').classList.add('win');burst($('#laneA'),50)})();
+    for(let i=0;i<cm.length;i++){if(!ok())return;cm[i].className='typing';await wait(380+Math.random()*420);if(!ok())return;
+      if(i===4){cm[i].textContent='1O5';cm[i].className='err';await wait(700);if(!ok())return;cm[i].textContent='';cm[i].className='typing';await wait(450);if(!ok())return}
+      cm[i].textContent=V[i];cm[i].className='fill'}
+    dM=true;tm.textContent=el();clearInterval(tick);btn.disabled=false;btn.textContent='↺ Repetir carrera'}
+  $('#raceBtn').onclick=race;reset();
+  H.race={enter(){reset();$('#raceBtn').disabled=false;later(race,1300)}}})();
+
+/* ================= uses ================= */
+$$('.flip').forEach(f=>f.onclick=()=>f.classList.toggle('flipped'));
+H.uses={enter(){$$('.flip').forEach(f=>f.classList.remove('flipped'));const fl=$$('.flip');let i=0;every(()=>{fl.forEach(f=>f.classList.remove('flipped'));if(i<fl.length)fl[i].classList.add('flipped');i++;if(i>fl.length)i=0},2300)}};
+$$('.flip').forEach(f=>f.addEventListener('mouseenter',()=>{clearTimers();$$('.flip').forEach(x=>x!==f&&x.classList.remove('flipped'))}));
+
+/* ================= developer tab ================= */
+(()=>{const xl=$('#xl4'),cur=$('#cur4'),rib=$('#rib4');
+  const normal='<div class="rb">Portapapeles</div><div class="rb">Fuente</div><div class="rb">Alineación</div><div class="rb">Número</div><div class="rb">Estilos</div><div class="rb">Celdas</div>';
+  const dev=[['🧩','Visual Basic'],['▶️','Macros'],['⏺️','Grabar macro'],['🔒','Seguridad de macros'],['🔘','Insertar'],['🧱','Complementos']].map((d,i)=>`<div class="dv" style="animation-delay:${i*.08}s"><em>${d[0]}</em>${d[1]}</div>`).join('');
+  const pos=el=>{const r=el.getBoundingClientRect(),b=xl.getBoundingClientRect();return[(r.left+r.width/2-b.left)/S,(r.top+r.height/2-b.top)/S]};
+  const moveTo=async el=>{const[x,y]=pos(el);cur.style.transform=`translate(${x}px,${y}px)`;await wait(850)};
+  const click=el=>{const[x,y]=pos(el);const r=document.createElement('div');r.className='ripple';r.style.left=x+'px';r.style.top=y+'px';xl.appendChild(r);setTimeout(()=>r.remove(),650)};
+  const step=i=>$$('#steps4 li').forEach((l,j)=>{l.classList.toggle('on',j===i);l.classList.toggle('done',j<i)});
+  function reset(){$('#menu4').classList.remove('open');$('#dlg4').classList.remove('open');$('#cbDev').classList.remove('on');$('#rowDev').classList.remove('hl');$('#tDev').classList.remove('show','act');$('#tHome').classList.add('act');$('#mOpt').classList.remove('hi');$$('#dlgL div').forEach((d,i)=>d.classList.toggle('sel',i===0));rib.innerHTML=normal;step(-1);cur.style.transition='none';cur.style.transform='translate(560px,330px)';void cur.offsetWidth;cur.style.transition=''}
+  async function demo(){const ok=alive('dev');reset();await wait(900);if(!ok())return;
+    step(0);await moveTo($('#tFile'));if(!ok())return;click($('#tFile'));$('#menu4').classList.add('open');await wait(700);if(!ok())return;
+    step(1);await moveTo($('#mOpt'));if(!ok())return;$('#mOpt').classList.add('hi');click($('#mOpt'));await wait(300);$('#menu4').classList.remove('open');$('#dlg4').classList.add('open');await wait(700);if(!ok())return;
+    step(2);await moveTo($('#dCust'));if(!ok())return;click($('#dCust'));$$('#dlgL div').forEach(d=>d.classList.toggle('sel',d.id==='dCust'));await wait(600);if(!ok())return;
+    step(3);await moveTo($('#cbDev'));if(!ok())return;click($('#cbDev'));$('#cbDev').classList.add('on');$('#rowDev').classList.add('hl');await wait(700);if(!ok())return;
+    step(4);await moveTo($('#dOk'));if(!ok())return;click($('#dOk'));await wait(250);$('#dlg4').classList.remove('open');$('#tHome').classList.remove('act');$('#tDev').classList.add('show','act');rib.innerHTML=dev;await wait(300);if(!ok())return;burst($('#tDev'),70);step(5);
+    await moveTo($('#tDev'))}
+  $('#devAgain').onclick=demo;reset();H.dev={enter:demo}})();
+
+/* ================= howto ================= */
+(()=>{const tks=$$('#track .tk'),hps=$$('.howview .hp');let k=0,user=false;
+  const sample=EJ[2].code.split('\n').slice(0,7);
+  function set(i){k=i;tks.forEach((t,j)=>{t.classList.toggle('on',j===i);t.classList.toggle('done',j<i)});hps.forEach((p,j)=>p.classList.toggle('on',j===i));$('#fillline').style.width=(i/(tks.length-1)*84)+'%';
+    if(i===2){const pa=$('#pasteArea');pa.innerHTML='';later(()=>{pa.innerHTML=sample.map(l=>`<div>${hl(l)||' '}</div>`).join('');const b=document.createElement('div');b.className='ctrlv';b.textContent='Ctrl + V';pa.parentElement.parentElement.appendChild(b);setTimeout(()=>b.remove(),1800)},600)}
+    if(i===4)later(()=>burst(hps[4].querySelector('.ok'),40),1200)}
+  tks.forEach((t,i)=>t.onclick=()=>{user=true;set(i)});
+  H.howto={enter(){user=false;set(0);every(()=>{if(!user)set((k+1)%tks.length)},3200)}}})();
+
+/* ================= security ================= */
+(()=>{const F=[{n:'Ejercicios_Macros_Excel.xlsm',f:'📁 Entregado por tu instructor en clase',v:'ok',t:'✅ <b>Sí.</b> Origen conocido y sabes qué hacen sus macros.'},
+  {n:'Factura_URGENTE_pago.xlsm',f:'📧 Correo de remitente desconocido',v:'bad',t:'⛔ <b>No.</b> Urgencia + desconocido + macros = patrón típico de engaño (phishing).'},
+  {n:'Plantilla_presupuesto.xlsx',f:'🌐 Descargado de internet',v:'info',t:'ℹ️ <b>Un .xlsx no guarda macros.</b> Aun así, ábrelo primero en Vista protegida.'}];
+  $('#files').innerHTML=F.map(x=>`<div class="file ${x.v}"><div class="nm">📄 ${x.n}</div><div class="fr">${x.f}</div><div class="vd">${x.t}</div></div>`).join('');
+  $$('.file').forEach(f=>f.onclick=()=>{f.classList.toggle('open');if(f.classList.contains('ok')&&f.classList.contains('open'))burst(f,30)});
+  H.sec={enter(){$$('.file').forEach(f=>f.classList.remove('open'))}}})();
+
+/* ================= map ================= */
+$('#map').innerHTML=EJ.map((e,i)=>`<div class="mc" data-go="ex${e.id}"><span class="no">${e.id}</span><div class="ic" style="animation-delay:${i*.3}s">${e.icon}</div><h3>${esc(e.title)}</h3><div class="sh">📗 ${e.sheet}</div><div class="st">${'★'.repeat(e.level)}<i>${'★'.repeat(3-e.level)}</i></div></div>`).join('')+`<a class="mc xls" href="Ejercicios_Macros_Excel.xlsx" download target="_blank" style="text-decoration:none;color:inherit;display:block"><div class="ic">📗</div><h3>Descargar archivo de práctica</h3><div class="sh">Ejercicios_Macros_Excel.xlsx</div><p class="muted" style="font-size:13px;margin-top:6px">⬇ Clic para descargar. Guárdalo como .xlsm.</p></a>`;
+$$('#map .mc[data-go]').forEach(m=>m.onclick=()=>go(idx(m.dataset.go)));
+
+/* ================= exercise demos ================= */
+const msgHTML='<div class="xmodal msgm"><div class="xm-h">Microsoft Excel</div><div class="xm-b mt" style="font-size:16px;padding:20px 18px"></div><div class="xm-f"><button class="xbtn">Aceptar</button></div></div>';
+function showMsg(demo,text,auto=2600){const m=$('.msgm',demo);$('.mt',m).textContent=text;m.classList.add('open');burst(m,40);return new Promise(r=>{const done=()=>{m.classList.remove('open');r()};$('.xbtn',m).onclick=done;later(done,auto)})}
+function ctrl(demo,label,note=''){demo.innerHTML=`<div class="dctrl"><button class="btn run">${label}</button><button class="btn ghost rst" title="Reiniciar">↺</button><span class="dnote">${note}</span></div><div class="dbody"></div>`+msgHTML;return $('.dbody',demo)}
+const stepsOf=id=>$$(`[data-id="ex${id}"] .tsteps li`);
+const markStep=(id,i)=>stepsOf(id).forEach((l,j)=>l.classList.toggle('on',j===i));
+const DEMO={};
+
+// 1 · grabar formato
+DEMO[1]=(()=>{const e=EJ[0],d=$('#demo1');const body=ctrl(d,'● Grabar y probar','Mira cómo cada paso se marca a la izquierda');
+  body.innerHTML='<div class="row" style="margin-bottom:8px"><span class="fmt" id="f1B">B</span><span class="fmt" id="f1Fill">🎨</span><span class="fmt" id="f1Font" style="text-decoration:underline">A</span><span class="fmt" id="f1Money">$</span><span class="recchip" id="rec1" style="margin-left:auto"><i></i>REC</span></div><div id="sh1"></div><div class="fname" id="key1" style="margin-top:12px">⌨️ Ctrl + Mayús + F</div>';
+  const sh=makeSheet($('#sh1'),6,4);const hdr=()=>sh.row(0),mon=()=>[1,2,3,4,5].map(r=>sh.cell(r,3));
+  const fill=()=>{sh.clear();[e.head,...e.rows].forEach((r,i)=>r.forEach((v,j)=>{const c=sh.cell(i,j);c.textContent=v;if(typeof v==='number')c.style.textAlign='right'}))};
+  const hit=id=>{const t=$(id);t.classList.add('hit');later(()=>t.classList.remove('hit'),550)};
+  const fmtAll=()=>{hdr().forEach(c=>{c.style.fontWeight='800';c.style.background='#107c41';c.style.color='#fff';flash(c)});mon().forEach(c=>{c.textContent=money(c.textContent.replace(/[$,]/g,''));flash(c)})};
+  function reset(){alive('d1');fill();markStep(1,-1);$('#rec1').classList.remove('on');$('#key1').classList.remove('on')}
+  async function run(){const ok=alive('d1');fill();$('#key1').classList.remove('on');
+    markStep(1,0);$('#rec1').classList.add('on');await wait(1200);if(!ok())return;
+    markStep(1,1);hdr().forEach(c=>c.classList.add('sel'));await wait(900);if(!ok())return;
+    markStep(1,2);hit('#f1B');hdr().forEach(c=>c.style.fontWeight='800');await wait(500);hit('#f1Fill');hdr().forEach(c=>c.style.background='#107c41');await wait(500);hit('#f1Font');hdr().forEach(c=>c.style.color='#fff');await wait(800);if(!ok())return;
+    markStep(1,3);hdr().forEach(c=>c.classList.remove('sel'));mon().forEach(c=>c.classList.add('sel'));await wait(500);hit('#f1Money');mon().forEach(c=>{c.textContent=money(c.textContent);flash(c)});await wait(900);if(!ok())return;
+    mon().forEach(c=>c.classList.remove('sel'));markStep(1,4);$('#rec1').classList.remove('on');await wait(1000);if(!ok())return;
+    markStep(1,5);fill();await wait(900);if(!ok())return;$('#key1').classList.add('on');await wait(500);fmtAll();burst($('#sh1'),60);await wait(1500);markStep(1,-1)}
+  $('.run',d).onclick=run;$('.rst',d).onclick=reset;reset();return{reset,run,auto:true}})();
+
+// 2 · asistencia
+DEMO[2]=(()=>{const d=$('#demo2');const body=ctrl(d,'▶ Ejecutar RegistrarAsistencia','Escribe tu nombre: ¡es real!');
+  body.innerHTML='<div id="sh2"></div>';d.insertAdjacentHTML('beforeend','<div class="xmodal" id="ib2"><div class="xm-h">Registro de asistencia</div><div class="xm-b">¿Cómo te llamas?<input id="in2" maxlength="26" placeholder="Escribe tu nombre"></div><div class="xm-f"><button class="xbtn" id="ok2">Aceptar</button><button class="xbtn" id="cn2" style="background:#fff;color:#333;border-color:#999">Cancelar</button></div></div>');
+  const sh=makeSheet($('#sh2'),10,2);let n=0;
+  const p2=x=>String(x).padStart(2,'0');const now=()=>{const t=new Date();return `${p2(t.getDate())}/${p2(t.getMonth()+1)}/${t.getFullYear()} ${p2(t.getHours())}:${p2(t.getMinutes())}`};
+  function reset(){alive('d2');sh.clear();sh.cell(0,0).textContent='Nombre';sh.cell(0,1).textContent='Fecha y hora';sh.row(0).forEach(c=>{c.style.background='#e2efda';c.style.fontWeight='700'});sh.cell(1,0).textContent='Ejemplo: Ana Pérez';sh.cell(1,1).textContent='09/12/2026 08:05';sh.row(1).forEach(c=>c.style.color='#888');n=2;markStep(2,-1);$('#ib2').classList.remove('open')}
+  async function run(){const ok=alive('d2');markStep(2,4);const ib=$('#ib2'),inp=$('#in2');inp.value='';ib.classList.add('open');setTimeout(()=>inp.focus(),300);
+    const name=await new Promise(r=>{$('#ok2').onclick=()=>r(inp.value.trim());$('#cn2').onclick=()=>r('');inp.onkeydown=ev=>{if(ev.key==='Enter')r(inp.value.trim());if(ev.key==='Escape')r('')}});
+    ib.classList.remove('open');if(!ok())return;if(!name){markStep(2,-1);return}
+    if(n>=10){for(let r=2;r<10;r++)sh.row(r).forEach(c=>{c.textContent='';c.removeAttribute('style')});n=2}
+    const row=sh.row(n);row[0].textContent=name;row[1].textContent=now();row.forEach(c=>{c.style.background='#fff6cc';flash(c)});later(()=>row.forEach(c=>c.style.background=''),1500);n++;
+    markStep(2,5);await showMsg(d,`Hola, ${name}. Tu asistencia quedó registrada.`,3000);markStep(2,-1)}
+  $('.run',d).onclick=run;$('.rst',d).onclick=reset;reset();return{reset,run,auto:false}})();
+
+// 3 · IVA
+DEMO[3]=(()=>{const e=EJ[2],d=$('#demo3');const body=ctrl(d,'▶ Ejecutar CalcularIVA','Recorre cada fila, una por una');
+  body.innerHTML='<div id="sh3"></div>';const sh=makeSheet($('#sh3'),9,4,{cols:'1.3fr 1fr 1fr 1fr'});
+  function reset(){alive('d3');sh.clear();e.head.forEach((h,j)=>{const c=sh.cell(0,j);c.textContent=h;c.style.background='#e2efda';c.style.fontWeight='700'});e.rows.forEach((r,i)=>{sh.cell(i+1,0).textContent=r[0];const p=sh.cell(i+1,1);p.textContent=money(r[1],2);p.style.textAlign='right'});markStep(3,-1)}
+  async function run(){reset();const ok=alive('d3');markStep(3,4);await wait(400);
+    for(let i=0;i<e.rows.length;i++){if(!ok())return;const row=sh.row(i+1);row.forEach(c=>c.classList.add('rowhl'));const p=e.rows[i][1],iva=p*.15;
+      const a=sh.cell(i+1,2),b=sh.cell(i+1,3);a.textContent=money(iva,2);a.style.textAlign='right';a.style.background='#e6f5ec';flash(a);await wait(160);b.textContent=money(p+iva,2);b.style.textAlign='right';b.style.background='#fff6cc';flash(b);await wait(260);row.forEach(c=>c.classList.remove('rowhl'))}
+    await showMsg(d,`IVA calculado para ${e.rows.length} productos`);markStep(3,-1)}
+  $('.run',d).onclick=run;$('.rst',d).onclick=reset;reset();return{reset,run,auto:true}})();
+
+// 4 · semáforo
+DEMO[4]=(()=>{const e=EJ[3],d=$('#demo4');const body=ctrl(d,'▶ Ejecutar SemaforoVentas','✏️ Puedes editar las ventas y volver a ejecutar');
+  body.innerHTML='<div id="sh4"></div>';const sh=makeSheet($('#sh4'),9,3,{cols:'1fr 1fr 1.3fr'});
+  const ST=[[15000,'Excelente','#ffe699'],[8000,'Meta cumplida','#c6efce'],[-Infinity,'Bajo la meta','#ffc7ce']];
+  function reset(){alive('d4');sh.clear();e.head.forEach((h,j)=>{const c=sh.cell(0,j);c.textContent=h;c.style.background='#e2efda';c.style.fontWeight='700'});
+    e.rows.forEach((r,i)=>{sh.cell(i+1,0).textContent=r[0];const v=sh.cell(i+1,1);v.textContent=money(r[1]);v.style.textAlign='right';v.contentEditable='true';v.classList.add('edit')});markStep(4,-1)}
+  async function run(){const ok=alive('d4');markStep(4,4);for(let i=1;i<=e.rows.length;i++)Object.assign(sh.cell(i,2).style,{background:''}),sh.cell(i,2).textContent='';await wait(300);
+    for(let i=1;i<=e.rows.length;i++){if(!ok())return;const v=parseFloat(sh.cell(i,1).textContent.replace(/[^\d.]/g,''))||0;sh.cell(i,1).textContent=money(v);const s=ST.find(x=>v>=x[0]);const c=sh.cell(i,2);sh.row(i).forEach(x=>x.classList.add('rowhl'));c.textContent=s[1];c.style.background=s[2];c.style.fontWeight='700';flash(c);await wait(330);sh.row(i).forEach(x=>x.classList.remove('rowhl'))}
+    markStep(4,5);burst($('#sh4'),40);await wait(1800);markStep(4,-1)}
+  $('.run',d).onclick=run;$('.rst',d).onclick=reset;reset();return{reset,run,auto:true}})();
+
+// 5 · limpieza
+DEMO[5]=(()=>{const e=EJ[4],d=$('#demo5');const body=ctrl(d,'▶ Ejecutar LimpiarDatos','<span class="sp" style="color:#111;padding:0 4px">·</span> = espacio sobrante');
+  body.innerHTML='<div class="row" style="margin-bottom:8px"><span class="phase" id="ph5"></span><span class="dnote" id="cnt5" style="margin-left:auto"></span></div><div class="lwrap" id="lw5"></div>';
+  const showSp=s=>{if(s==null)return '';const m=String(s).match(/^(\s*)([\s\S]*?)(\s*)$/);const dt=n=>n?'<u class="sp">'+'·'.repeat(n)+'</u>':'';return dt(m[1].length)+esc(m[2]).replace(/ {2,}/g,x=>' '+dt(x.length-1))+dt(m[3].length)};
+  const tidy=s=>s==null?'':String(s).trim().replace(/\s+/g,' ');
+  let rows=[];
+  function reset(){alive('d5');$('#lw5').innerHTML=`<div class="lr hd"><span>1</span>${e.head.map(h=>`<span>${h}</span>`).join('')}</div>`+e.rows.map((r,i)=>`<div class="lr"><span>${i+2}</span>${r.map(v=>`<span>${showSp(v)}</span>`).join('')}</div>`).join('');
+    rows=$$('#lw5 .lr:not(.hd)');$('#ph5').classList.remove('on');$('#cnt5').textContent=`${e.rows.length} filas`;markStep(5,-1)}
+  const phase=t=>{const p=$('#ph5');p.textContent=t;p.classList.remove('on');void p.offsetWidth;p.classList.add('on')};
+  async function run(){reset();const ok=alive('d5');markStep(5,5);await wait(500);if(!ok())return;
+    phase('1/3 · Quitando espacios');for(let i=0;i<rows.length;i++){$$('span',rows[i]).slice(1).forEach((s,j)=>{if(j<3)s.textContent=tidy(e.rows[i][j])});await wait(130);if(!ok())return}await wait(600);
+    phase('2/3 · Eliminando filas vacías');const empt=rows.filter((r,i)=>e.rows[i].every(v=>v==null));empt.forEach(r=>r.classList.add('empty'));await wait(700);if(!ok())return;empt.forEach(r=>r.classList.add('gone'));await wait(800);if(!ok())return;
+    phase('3/3 · Borrando duplicados');const seen=new Set(),dups=[];rows.forEach((r,i)=>{if(empt.includes(r))return;const k=e.rows[i].map(tidy).join('|');if(seen.has(k))dups.push(r);else seen.add(k)});dups.forEach(r=>{r.classList.add('dup');r.style.animation='shake .45s'});await wait(900);if(!ok())return;dups.forEach(r=>r.classList.add('gone'));await wait(700);
+    let n=2;rows.forEach(r=>{if(!r.classList.contains('gone'))$('span',r).textContent=n++});
+    $('#cnt5').textContent=`${e.rows.length} filas → ${seen.size} registros limpios`;await showMsg(d,'Datos limpios');markStep(5,-1)}
+  $('.run',d).onclick=run;$('.rst',d).onclick=reset;reset();return{reset,run,auto:true}})();
+
+// 6 · reporte con botón
+DEMO[6]=(()=>{const e=EJ[5],d=$('#demo6');d.innerHTML=`<div class="dctrl"><button class="formbtn run">📊 Generar reporte</button><button class="btn ghost rst" title="Reiniciar">↺</button><span class="dnote">Botón de formulario con la macro asignada</span></div><div class="rep" style="margin-top:0"><div class="rep-h"><span>Ciudad</span><span>Ventas</span><span>Gráfico</span></div><div class="rep-body" id="rb6"></div><div class="rep-total" id="rt6"><span>TOTAL</span><span id="rs6">$0</span><span></span></div></div>`+msgHTML;
+  const MX=Math.max(...e.rows.map(r=>r[1]));let rows=[];
+  function reset(){alive('d6');$('#rb6').innerHTML=e.rows.map((r,i)=>`<div class="rr" style="top:${i*40}px"><span>${r[0]}</span><span>${money(r[1])}</span><span><i style="width:0%"></i></span></div>`).join('');rows=$$('#rb6 .rr');later(()=>rows.forEach((r,i)=>$('i',r).style.width=(e.rows[i][1]/MX*100)+'%'),80);$('#rt6').classList.remove('show');$('#rs6').textContent='$0';$('.run',d).disabled=false;markStep(6,-1)}
+  async function run(){reset();const ok=alive('d6');$('.run',d).disabled=true;markStep(6,6);await wait(500);if(!ok())return;
+    const ord=e.rows.map((r,i)=>[r[1],i]).sort((a,b)=>b[0]-a[0]);ord.forEach(([,i],p)=>later(()=>{rows[i].style.top=p*40+'px'},p*90));await wait(1300);if(!ok())return;
+    $('#rt6').classList.add('show');const tot=e.rows.reduce((a,r)=>a+r[1],0);let c=0;const iv=every(()=>{c=Math.min(tot,c+tot/30);$('#rs6').textContent=money(Math.round(c));if(c>=tot)clearInterval(iv)},30);await wait(1100);if(!ok())return;
+    rows[ord[0][1]].classList.add('top');await wait(700);await showMsg(d,'Reporte listo');$('.run',d).disabled=false;markStep(6,-1)}
+  $('.run',d).onclick=run;$('.rst',d).onclick=reset;reset();return{reset,run,auto:true}})();
+
+// 7 · PDF
+DEMO[7]=(()=>{const e=EJ[6],d=$('#demo7');const body=ctrl(d,'▶ Ejecutar ExportarPDF','Exporta solo el área de impresión');
+  body.innerHTML='<div class="fly" id="fly7" style="width:440px"><div id="sh7"></div></div><div class="pdfdoc" id="pdf7">PDF</div><div class="fname" id="fn7"></div>';
+  const sh=makeSheet($('#sh7'),8,4,{cols:'1.2fr 1fr 1fr 1fr'});
+  function reset(){alive('d7');sh.clear();e.head.forEach((h,j)=>{const c=sh.cell(0,j);c.textContent=h;c.style.background='#e2efda';c.style.fontWeight='700'});let t=[0,0,0];e.rows.forEach((r,i)=>{const u=r[1]-r[2];[r[0],money(r[1]),money(r[2]),money(u)].forEach((v,j)=>{const c=sh.cell(i+1,j);c.textContent=v;if(j)c.style.textAlign='right'});t[0]+=r[1];t[1]+=r[2];t[2]+=u});['TOTAL',...t.map(x=>money(x))].forEach((v,j)=>{const c=sh.cell(7,j);c.textContent=v;c.style.fontWeight='800';if(j)c.style.textAlign='right'});
+    $('#fly7').classList.remove('go');$('#pdf7').classList.remove('on');$('#fn7').classList.remove('on');markStep(7,-1)}
+  async function run(){reset();const ok=alive('d7');markStep(7,0);await wait(700);if(!ok())return;markStep(7,5);$('#pdf7').classList.add('on');await wait(400);$('#fly7').classList.add('go');await wait(1000);if(!ok())return;
+    const t=new Date(),p=x=>String(x).padStart(2,'0');const fn=`Ej7_PDF_${t.getFullYear()}-${p(t.getMonth()+1)}-${p(t.getDate())}.pdf`;$('#fn7').textContent='📄 '+fn;$('#fn7').classList.add('on');burst($('#pdf7'),60);markStep(7,6);
+    await showMsg(d,'PDF guardado en: …\\'+fn,3000);if(!ok())return;$('#fly7').classList.remove('go');markStep(7,-1)}
+  $('.run',d).onclick=run;$('.rst',d).onclick=reset;reset();return{reset,run,auto:true}})();
+
+EJ.forEach(e=>{H['ex'+e.id]={enter(){const s=slides[idx('ex'+e.id)];$$('.dtabs button',s)[0].click();DEMO[e.id].reset();if(DEMO[e.id].auto)later(()=>DEMO[e.id].run(),1300)},leave(){alive('d'+e.id)}}});
+
+/* ================= AI ================= */
+(()=>{const P=[{chip:'🧹 Eliminar filas vacías',p:'En la hoja Clientes, borra las filas que estén completamente vacías entre A y D',c:`Sub EliminarFilasVacias()\n    Dim i As Long, ultima As Long\n    ultima = Cells(Rows.Count, 1).End(xlUp).Row\n    For i = ultima To 2 Step -1\n        If WorksheetFunction.CountA(Range("A" & i & ":D" & i)) = 0 Then\n            Range("A" & i & ":D" & i).Delete Shift:=xlUp\n        End If\n    Next i\nEnd Sub`,n:'Recorre de abajo hacia arriba para no saltarse filas al borrar.'},
+  {chip:'🔴 Resaltar negativos',p:'Pinta de rojo claro los valores negativos de la columna C',c:`Sub ResaltarNegativos()\n    Dim celda As Range\n    For Each celda In Range("C2:C" & Cells(Rows.Count, 3).End(xlUp).Row)\n        If celda.Value < 0 Then\n            celda.Interior.Color = RGB(255, 199, 206)\n        End If\n    Next celda\nEnd Sub`,n:'Cambia la letra C si tus datos están en otra columna.'},
+  {chip:'📑 Una hoja por mes',p:'Crea 12 hojas nuevas con los nombres de los meses del año',c:`Sub CrearHojasMeses()\n    Dim m As Integer\n    For m = 1 To 12\n        Worksheets.Add(After:=Worksheets(Worksheets.Count)).Name = _\n            StrConv(Format(DateSerial(2026, m, 1), "mmmm"), vbProperCase)\n    Next m\nEnd Sub`,n:'Los nombres salen en el idioma de tu Excel.'}];
+  $('#aiChips').innerHTML=P.map((x,i)=>`<button class="pchip" data-i="${i}">${x.chip}</button>`).join('');
+  $$('.pchip').forEach(b=>b.onclick=()=>run(+b.dataset.i));
+  async function run(i){const ok=alive('ai'),x=P[i];$$('.pchip').forEach((b,j)=>b.classList.toggle('on',j===i));const ms=$('#aiMsgs'),inp=$('#aiInp');ms.innerHTML='';inp.textContent='';$$('#aiChk li').forEach(l=>l.classList.remove('on'));
+    for(let k=0;k<=x.p.length;k++){if(!ok())return;inp.innerHTML=esc(x.p.slice(0,k))+'<span class="caret"></span>';await wait(22)}
+    await wait(300);if(!ok())return;$('#aiSend').classList.add('go');later(()=>$('#aiSend').classList.remove('go'),300);inp.textContent='';
+    const u=document.createElement('div');u.className='bub u';u.textContent=x.p;ms.appendChild(u);await wait(450);if(!ok())return;
+    const a=document.createElement('div');a.className='bub a';a.innerHTML='<span class="dots3"><span></span><span></span><span></span></span>';ms.appendChild(a);await wait(1300);if(!ok())return;
+    a.innerHTML='Listo. Cópiala en un módulo y ejecútala con Alt + F8:<div class="code sm"></div><span class="muted" style="font-size:13.5px"></span>';const cb=$('.code',a);
+    for(const l of x.c.split('\n')){if(!await typeLine(cb,l,9,ok))return}
+    $('span.muted',a).textContent='💡 '+x.n;for(const li of $$('#aiChk li')){await wait(420);if(!ok())return;li.classList.add('on')}}
+  H.ai={enter(){later(()=>run(0),800)}}})();
+
+/* ================= quiz ================= */
+(()=>{const Q=[{q:'¿Qué atajo abre el Editor de VBA?',o:['Alt + F11','Ctrl + F11','Alt + F8','Ctrl + Mayús + V'],a:0,e:'<b>Alt + F11</b> abre el editor. <b>Alt + F8</b> muestra la lista de macros.'},
+  {q:'¿En qué formato guardas un libro que contiene macros?',o:['.xlsx','.xlsm','.csv','.pdf'],a:1,e:'<b>.xlsm</b> = libro habilitado para macros. Un .xlsx borra las macros.'},
+  {q:'¿Dónde pegas el código de una macro?',o:['En una celda de la hoja','En la barra de fórmulas','En un Módulo del Editor de VBA','En Opciones de Excel'],a:2,e:'Alt + F11 › Insertar › <b>Módulo</b> › pegar.'},
+  {q:'¿Qué herramienta crea una macro sin escribir código?',o:['Tablas dinámicas','Grabadora de macros','Formato condicional','Buscar y reemplazar'],a:1,e:'La <b>Grabadora de macros</b> convierte tus clics en código automáticamente.'},
+  {q:'Ejecutaste una macro y algo salió mal. ¿Qué haces?',o:['Ctrl + Z deshace la macro','Cierro sin guardar y vuelvo a abrir','Ejecuto la macro otra vez','Borro la pestaña Desarrollador'],a:1,e:'Las macros <b>no se deshacen con Ctrl + Z</b>. Por eso: guarda antes y prueba en una copia.'}];
+  let qi=0,sc=0,res=[];const el=$('#quiz');
+  function dots(){return `<div class="qdots">${Q.map((_,i)=>`<b class="${res[i]===true?'ok':res[i]===false?'bad':i===qi?'cur':''}"></b>`).join('')}</div>`}
+  function render(){if(qi>=Q.length)return end();const x=Q[qi];
+    el.innerHTML=`<div class="qtop"><span class="muted" style="font:700 13px var(--mono)">PREGUNTA ${qi+1} / ${Q.length}</span>${dots()}<span style="font:800 16px var(--mono);color:var(--y)">⭐ ${sc}</span></div><div class="qq">${x.q}</div><div class="opts">${x.o.map((o,i)=>`<button class="opt" data-i="${i}"><span class="L">${'ABCD'[i]}</span>${o}</button>`).join('')}</div><div class="qexp" id="qexp"></div>`;
+    $$('.opt',el).forEach((b,i)=>{b.style.animation=`rise .45s ${i*.07}s both`;b.onclick=()=>pick(i)})}
+  function pick(i){const x=Q[qi],bs=$$('.opt',el);bs.forEach(b=>b.disabled=true);bs[x.a].style.animation='';bs[x.a].classList.add('right');const good=i===x.a;if(!good){bs[i].style.animation='';bs[i].classList.add('wrong')}else{sc++;burst(bs[i],40)}res[qi]=good;
+    $('.qdots',el).outerHTML=dots();$('#qexp').innerHTML=`<span>${good?'🎯 ¡Correcto! ':'💡 '}${x.e}</span><button class="btn" id="qn">${qi<Q.length-1?'Siguiente →':'Ver resultado'}</button>`;$('#qn').onclick=()=>{qi++;render()}}
+  function end(){const p=sc/Q.length,C=2*Math.PI*70;el.innerHTML=`<div class="qend"><div class="ring"><svg width="170" height="170"><circle cx="85" cy="85" r="70" stroke="#1f3d2e" stroke-width="14" fill="none"/><circle id="rg" cx="85" cy="85" r="70" stroke="url(#qg)" stroke-width="14" fill="none" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C}" style="transition:stroke-dashoffset 1.4s cubic-bezier(.2,.8,.2,1)"/><defs><linearGradient id="qg"><stop offset="0" stop-color="#33c481"/><stop offset="1" stop-color="#ffd166"/></linearGradient></defs></svg><div class="sc">${sc}/${Q.length}</div></div><div style="font-size:28px;font-weight:850">${p===1?'¡Maestro de las macros! 🧙':p>=.6?'¡Muy bien! Casi listo 💪':'¡Buen intento! Repasemos 📚'}</div><button class="btn" id="qr" style="margin-top:18px">↺ Reintentar</button></div>`;
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{$('#rg').style.strokeDashoffset=C*(1-p)}));if(p>=.8)later(()=>confetti(innerWidth/2,innerHeight/2.2,200),500);$('#qr').onclick=start}
+  function start(){qi=0;sc=0;res=[];render()}
+  start();H.quiz={enter(){if(qi>=Q.length)start()}}})();
+
+/* ================= end ================= */
+(()=>{const K=[[['Alt','F11'],'Abrir el Editor de VBA'],[['Alt','F8'],'Ver y ejecutar macros'],[['Ctrl','Mayús','F'],'Tu atajo del Ejercicio 1'],[['Ctrl','V'],'Pegar el código en el módulo'],[['Ctrl','Pausa'],'Detener una macro en ejecución'],[['Ctrl','Z'],'⚠️ No deshace macros: guarda antes']];
+  $('#keys').innerHTML=K.map(k=>`<div class="kc"><div class="kk">${k[0].map(x=>`<kbd>${x}</kbd>`).join('<span class="muted">+</span>')}</div><p>${k[1]}</p></div>`).join('');
+  $('#party').onclick=()=>{confetti(innerWidth*.3,innerHeight*.6,120);setTimeout(()=>confetti(innerWidth*.7,innerHeight*.6,120),250);setTimeout(()=>confetti(innerWidth*.5,innerHeight*.4,160),500)};
+  $('#toStart').onclick=()=>go(0);
+  H.end={enter(){const kc=$$('.kc');let i=0;every(()=>{kc.forEach(k=>k.classList.remove('press'));kc[i%kc.length].classList.add('press');i++},900);later(()=>burst($('.robot'),100),900)}}})();
+
+/* ================= boot ================= */
+fit();addEventListener('resize',fit);for(let i=0;i<46;i++)toks.push(spawn(true));bgLoop();
+let startN=0;try{startN=Math.max(0,(parseInt(location.hash.slice(1))||1)-1)}catch(e){}
+go(startN);
+</script>
+</body>
+</html>
